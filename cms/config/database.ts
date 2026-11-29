@@ -37,7 +37,12 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Database 
     postgres: {
       client: 'postgres',
       connection: {
-        connectionString: env('DATABASE_URL'),
+        // Prefer Neon's direct (unpooled) string. Strapi sets search_path on each connection and runs
+        // its migrations on boot, and Neon's pooler (PgBouncer, transaction mode) keeps no session
+        // state. `neon env pull` writes the direct string as DATABASE_URL_UNPOOLED and the pooled one
+        // as DATABASE_URL, which is the fallback. A blank DATABASE_URL_UNPOOLED falls through too,
+        // since env() only defaults an absent variable.
+        connectionString: env('DATABASE_URL_UNPOOLED', '').trim() || env('DATABASE_URL'),
         host: env('DATABASE_HOST', 'localhost'),
         port: env.int('DATABASE_PORT', 5432),
         database: env('DATABASE_NAME', 'strapi'),

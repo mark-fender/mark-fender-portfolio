@@ -2,7 +2,7 @@
   "site-profile": {
     "en": {
       "data": {
-        "documentId": "g584yec2r23gisfh5mmr9qhr",
+        "documentId": "iewesd59q2m1oulpbzay2r6z",
         "city": "Košice",
         "country": "SK",
         "timeZone": "Europe/Bratislava",
@@ -22,7 +22,7 @@
     },
     "sk": {
       "data": {
-        "documentId": "g584yec2r23gisfh5mmr9qhr",
+        "documentId": "iewesd59q2m1oulpbzay2r6z",
         "city": "Košice",
         "country": "SK",
         "timeZone": "Europe/Bratislava",
@@ -45,7 +45,7 @@
     "en": {
       "data": [
         {
-          "documentId": "edp5k0y6898vofhagldu45ex",
+          "documentId": "fnavlb1xbx31jwb2oc4mnd8u",
           "company": "Software AG",
           "title": "Software Engineer",
           "from": "2017-09-01",
@@ -56,7 +56,7 @@
           "points": []
         },
         {
-          "documentId": "rnb8z5fer17usbx0vtd26wq7",
+          "documentId": "eeo9miqspkw9veh06u7hvfp9",
           "company": "Workflows",
           "title": "Frontend Software Engineer",
           "from": "2018-09-01",
@@ -67,7 +67,7 @@
           "points": []
         },
         {
-          "documentId": "ukenid43449niwoq9bpknl3k",
+          "documentId": "pngb67vv3605t4kvuqqsfi3d",
           "company": "GlobalLogic",
           "title": "Frontend Software Engineer",
           "from": "2022-11-01",
@@ -78,7 +78,7 @@
           "points": []
         },
         {
-          "documentId": "q4mqx22qb8z7v3tvt4ll3ofc",
+          "documentId": "c0ke43rl8og2jd93hk9m8bvj",
           "company": "Indra Avitech",
           "title": "Frontend Software Engineer",
           "from": "2023-05-01",
@@ -99,7 +99,7 @@
           ]
         },
         {
-          "documentId": "hfmbv6edez759gyakiuq0oc7",
+          "documentId": "ael16z14elmj6i369llqjzta",
           "company": "Hotovo for Caterpillar",
           "title": "Frontend Software Engineer, Cat AI Assistant",
           "from": "2025-07-01",
@@ -110,7 +110,7 @@
           "points": []
         },
         {
-          "documentId": "hb4z7tl00uqlh10acdtgqwi6",
+          "documentId": "tqs7131786aobbj2otr09dvu",
           "company": "NetCore",
           "title": "Frontend Software Engineer, ArkMap",
           "from": "2026-03-01",
@@ -154,7 +154,7 @@
     "sk": {
       "data": [
         {
-          "documentId": "edp5k0y6898vofhagldu45ex",
+          "documentId": "fnavlb1xbx31jwb2oc4mnd8u",
           "company": "Software AG",
           "title": "Software Engineer",
           "from": "2017-09-01",
@@ -165,7 +165,7 @@
           "points": []
         },
         {
-          "documentId": "rnb8z5fer17usbx0vtd26wq7",
+          "documentId": "eeo9miqspkw9veh06u7hvfp9",
           "company": "Workflows",
           "title": "Frontend Software Engineer",
           "from": "2018-09-01",
@@ -176,7 +176,7 @@
           "points": []
         },
         {
-          "documentId": "ukenid43449niwoq9bpknl3k",
+          "documentId": "pngb67vv3605t4kvuqqsfi3d",
           "company": "GlobalLogic",
           "title": "Frontend Software Engineer",
           "from": "2022-11-01",
@@ -187,7 +187,7 @@
           "points": []
         },
         {
-          "documentId": "q4mqx22qb8z7v3tvt4ll3ofc",
+          "documentId": "c0ke43rl8og2jd93hk9m8bvj",
           "company": "Indra Avitech",
           "title": "Frontend Software Engineer",
           "from": "2023-05-01",
@@ -208,7 +208,7 @@
           ]
         },
         {
-          "documentId": "hfmbv6edez759gyakiuq0oc7",
+          "documentId": "ael16z14elmj6i369llqjzta",
           "company": "Hotovo for Caterpillar",
           "title": "Frontend Software Engineer, Cat AI Assistant",
           "from": "2025-07-01",
@@ -219,7 +219,7 @@
           "points": []
         },
         {
-          "documentId": "hb4z7tl00uqlh10acdtgqwi6",
+          "documentId": "tqs7131786aobbj2otr09dvu",
           "company": "NetCore",
           "title": "Frontend Software Engineer, ArkMap",
           "from": "2026-03-01",
@@ -265,7 +265,7 @@
     "en": {
       "data": [
         {
-          "documentId": "xs6c20wq2j6ntuywftu1fb92",
+          "documentId": "zq49zyu1k82wulpfayp2ueze",
           "slug": "arkmap",
           "title": "ArkMap",
           "domain": "Networking",
@@ -286,7 +286,7 @@
           "locale": "en"
         },
         {
-          "documentId": "ao232pzswbsu1vq4hbtozqjc",
+          "documentId": "eay5uxb2e89rodz7jygilo2i",
           "slug": "cat-ai-assistant",
           "title": "Cat AI Assistant",
           "domain": "Enterprise AI",
@@ -300,7 +300,7 @@
           "locale": "en"
         },
         {
-          "documentId": "l7q1xsc5mv4571fmsngpc7fb",
+          "documentId": "au4f4smyomxqck0w4ij6n7po",
           "slug": "aixm-editor",
           "title": "AIXM Editor & Digital NOTAM",
           "domain": "Aviation",
@@ -314,7 +314,7 @@
           "locale": "en"
         },
         {
-          "documentId": "v1wkncpilfw4rvpsvocbvypm",
+          "documentId": "eljx6ebnikeuqdjxp0rwnitw",
           "slug": "inveox-samplex",
           "title": "Inveox SampleX",
           "domain": "Medical devices",
@@ -328,7 +328,7 @@
           "locale": "en"
         },
         {
-          "documentId": "n4b17pjqc8skloamuef5a14o",
+          "documentId": "qlegf9cm1unprd0wqy587o17",
           "slug": "nts-retail-pos",
           "title": "NTS Retail POS & Welcome Manager",
           "domain": "Retail",
@@ -347,7 +347,7 @@
     "sk": {
       "data": [
         {
-          "documentId": "xs6c20wq2j6ntuywftu1fb92",
+          "documentId": "zq49zyu1k82wulpfayp2ueze",
           "slug": "arkmap",
           "title": "ArkMap",
           "domain": "Siete",
@@ -368,7 +368,7 @@
           "locale": "sk"
         },
         {
-          "documentId": "ao232pzswbsu1vq4hbtozqjc",
+          "documentId": "eay5uxb2e89rodz7jygilo2i",
           "slug": "cat-ai-assistant",
           "title": "Cat AI Assistant",
           "domain": "Firemná AI",
@@ -382,7 +382,7 @@
           "locale": "sk"
         },
         {
-          "documentId": "l7q1xsc5mv4571fmsngpc7fb",
+          "documentId": "au4f4smyomxqck0w4ij6n7po",
           "slug": "aixm-editor",
           "title": "AIXM Editor & Digital NOTAM",
           "domain": "Letectvo",
@@ -396,7 +396,7 @@
           "locale": "sk"
         },
         {
-          "documentId": "v1wkncpilfw4rvpsvocbvypm",
+          "documentId": "eljx6ebnikeuqdjxp0rwnitw",
           "slug": "inveox-samplex",
           "title": "Inveox SampleX",
           "domain": "Zdravotnícke zariadenia",
@@ -410,7 +410,7 @@
           "locale": "sk"
         },
         {
-          "documentId": "n4b17pjqc8skloamuef5a14o",
+          "documentId": "qlegf9cm1unprd0wqy587o17",
           "slug": "nts-retail-pos",
           "title": "NTS Retail POS & Welcome Manager",
           "domain": "Maloobchod",
@@ -431,7 +431,7 @@
     "en": {
       "data": [
         {
-          "documentId": "r12lbcoqegzj39niybdnh13z",
+          "documentId": "sxvyskpmui0u5dcu173g8geu",
           "key": "languages",
           "name": "Languages",
           "items": ["TypeScript", "JavaScript", "HTML", "CSS"],
@@ -439,7 +439,7 @@
           "locale": "en"
         },
         {
-          "documentId": "tmjmi7fqjpzat5434xpia8vl",
+          "documentId": "u9nep1o0caigzq49p3xkfo1i",
           "key": "frameworks",
           "name": "Frameworks",
           "items": ["React", "Next.js", "Angular"],
@@ -447,7 +447,7 @@
           "locale": "en"
         },
         {
-          "documentId": "be030h46hddn1wv997305o61",
+          "documentId": "k0lcvh14uzn9kt4up38olrcs",
           "key": "state",
           "name": "State & data",
           "items": [
@@ -465,7 +465,7 @@
           "locale": "en"
         },
         {
-          "documentId": "xp4ob823cwvglio6163l6url",
+          "documentId": "bwn66o6ffbquyyrg6twtrfwd",
           "key": "styling",
           "name": "Styling & motion",
           "items": ["Tailwind CSS", "Chakra UI", "Styled Components", "Framer Motion"],
@@ -473,7 +473,7 @@
           "locale": "en"
         },
         {
-          "documentId": "x40bu7uqzmgpr2ofbubf9uf5",
+          "documentId": "q71ybnumg37o08lr5ld6ono9",
           "key": "tooling",
           "name": "Tooling & testing",
           "items": [
@@ -495,7 +495,7 @@
     "sk": {
       "data": [
         {
-          "documentId": "r12lbcoqegzj39niybdnh13z",
+          "documentId": "sxvyskpmui0u5dcu173g8geu",
           "key": "languages",
           "name": "Jazyky",
           "items": ["TypeScript", "JavaScript", "HTML", "CSS"],
@@ -503,7 +503,7 @@
           "locale": "sk"
         },
         {
-          "documentId": "tmjmi7fqjpzat5434xpia8vl",
+          "documentId": "u9nep1o0caigzq49p3xkfo1i",
           "key": "frameworks",
           "name": "Frameworky",
           "items": ["React", "Next.js", "Angular"],
@@ -511,7 +511,7 @@
           "locale": "sk"
         },
         {
-          "documentId": "be030h46hddn1wv997305o61",
+          "documentId": "k0lcvh14uzn9kt4up38olrcs",
           "key": "state",
           "name": "Stav a dáta",
           "items": [
@@ -529,7 +529,7 @@
           "locale": "sk"
         },
         {
-          "documentId": "xp4ob823cwvglio6163l6url",
+          "documentId": "bwn66o6ffbquyyrg6twtrfwd",
           "key": "styling",
           "name": "Štýly a animácie",
           "items": ["Tailwind CSS", "Chakra UI", "Styled Components", "Framer Motion"],
@@ -537,7 +537,7 @@
           "locale": "sk"
         },
         {
-          "documentId": "x40bu7uqzmgpr2ofbubf9uf5",
+          "documentId": "q71ybnumg37o08lr5ld6ono9",
           "key": "tooling",
           "name": "Nástroje a testy",
           "items": [
@@ -560,7 +560,7 @@
   "off-the-clock": {
     "en": {
       "data": {
-        "documentId": "mq3qoxrybrgatyrn3ljma25i",
+        "documentId": "uosx84x9t07uubem0r7buscp",
         "updated": "2026-11-01",
         "locale": "en",
         "items": [
@@ -583,7 +583,7 @@
     },
     "sk": {
       "data": {
-        "documentId": "mq3qoxrybrgatyrn3ljma25i",
+        "documentId": "uosx84x9t07uubem0r7buscp",
         "updated": "2026-11-01",
         "locale": "sk",
         "items": [
@@ -608,7 +608,7 @@
   "travel": {
     "shared": {
       "data": {
-        "documentId": "a8ppxlyg97yfdxozwi90j6f9",
+        "documentId": "wgfocije45412ax9mlmemc7y",
         "visited": [
           "IS",
           "PT",

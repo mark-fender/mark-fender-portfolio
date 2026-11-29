@@ -27,6 +27,8 @@
     "styled-components": "^6.0.0"
   },
   "devDependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
     "@types/node": "^22",
     "@types/react": "^18",
     "@types/react-dom": "^18",

@@ -34,6 +34,10 @@ services:
       - key: DATABASE_CLIENT
         value: postgres
       # Neon's direct string (DATABASE_URL in `neon env pull`), not the -pooler one.
+      # Neon's direct string, used for Strapi's migrations and sessions. DATABASE_URL (pooled) is
+      # the fallback when it is empty.
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_SSL
