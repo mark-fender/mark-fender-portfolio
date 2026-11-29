@@ -14,6 +14,7 @@ export default defineConfig([
     'playwright-report/**',
     'test-results/**',
     'coverage/**',
+    'cms/**',
   ]),
   {
     plugins: { 'unused-imports': unusedImports },
@@ -59,14 +60,22 @@ export default defineConfig([
     files: ['src/content/**'],
     rules: {
       'no-restricted-imports': 'off',
-      // Content is plain data. A type from a feature's index is fine: it is erased at build.
+      // Content is data read from the CMS: no UI. React's `cache` is allowed, to share one CMS read
+      // per render. A type from a feature's index is fine: it is erased at build.
       '@typescript-eslint/no-restricted-imports': [
         'error',
         {
+          paths: [
+            {
+              name: 'react',
+              allowImportNames: ['cache'],
+              message: 'Content is data: only `cache` from react.',
+            },
+          ],
           patterns: [
             {
-              group: ['react', 'react-icons/*', '@/components/*'],
-              message: 'Content is plain data.',
+              group: ['react-icons/*', '@/components/*'],
+              message: 'Content is data, not UI.',
             },
             {
               group: ['@/features/*'],

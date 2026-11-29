@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_shared_socials",
+  "info": {
+    "displayName": "Social link",
+    "icon": "link"
+  },
+  "attributes": {
+    "label": {
+      "type": "enumeration",
+      "enum": [
+        "LinkedIn",
+        "GitHub",
+        "Instagram"
+      ],
+      "required": true
+    },
+    "href": {
+      "type": "string",
+      "required": true,
+      "regex": "^https://[\\x21-\\x7e]+$"
+    }
+  },
+  "options": {}
+}

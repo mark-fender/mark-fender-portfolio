@@ -6,7 +6,8 @@ import Section from '@/components/section/Section';
 import HoverUnderline from '@/components/HoverUnderline';
 import SurfaceCard from '@/components/SurfaceCard';
 import { sectionLabel } from '@/content/nav';
-import { listening, nowItems, nowUpdated, photos } from '@/content/now';
+import { getNowCard } from '@/content/now';
+import { photos } from '@/content/photos';
 import { ui } from '@/content/ui';
 import { delayed, duration, ease, inView, variants } from '@/design-system/motion';
 import type { Locale } from '@/lib/i18n';
@@ -63,8 +64,9 @@ const photoIn = (i: number) => {
   };
 };
 
-const OffTheClock = ({ locale }: { locale: Locale }) => {
+const OffTheClock = async ({ locale }: { locale: Locale }) => {
   const copy = ui[locale].offTheClock;
+  const { items: nowItems, updated: nowUpdated } = await getNowCard();
   return (
     <Section id='off-the-clock'>
       <div className='mb-3.5 flex flex-col gap-3.5 min-[920px]:mb-10 min-[920px]:gap-5'>
@@ -111,7 +113,7 @@ const OffTheClock = ({ locale }: { locale: Locale }) => {
                         locale={locale}
                         newTabLabel={ui[locale].newTab}
                         fallback={value[locale]}
-                        lastPlayedLabel={listening.lastPlayed[locale]}
+                        lastPlayedLabel={copy.lastPlayed}
                       />
                     ) : href ? (
                       <ExternalLink

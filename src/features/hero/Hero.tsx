@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from 'react';
 import LocalTime from '@/components/LocalTime';
 import { Button } from '@/components/ui/button';
-import { site } from '@/content/site';
+import { getProfile, site } from '@/content/site';
 import { ui } from '@/content/ui';
 import { plural, type Locale } from '@/lib/i18n';
 import Contours from './Contours';
@@ -41,8 +41,9 @@ const Headline = ({ text }: { text: string }) => (
   </h1>
 );
 
-const Hero = ({ locale }: { locale: Locale }) => {
+const Hero = async ({ locale }: { locale: Locale }) => {
   const copy = ui[locale].hero;
+  const profile = await getProfile();
   return (
     <section id='home' className='relative overflow-hidden'>
       <div className='page-container relative pt-10 pb-20 min-[920px]:pt-20 min-[920px]:pb-36'>
@@ -55,9 +56,9 @@ const Hero = ({ locale }: { locale: Locale }) => {
         </div>
         <div className='relative z-10 flex flex-col gap-10 min-[920px]:flex-row min-[920px]:items-center min-[920px]:gap-16'>
           <div className='flex min-w-0 flex-col gap-7 min-[920px]:flex-[999_1_520px]'>
-            <Headline text={site.headline[locale]} />
+            <Headline text={profile.headline[locale]} />
             <p className={`${RISE} max-w-155 text-lead text-muted-foreground`} style={at(INTRO_S)}>
-              {site.intro[locale]}
+              {profile.intro[locale]}
             </p>
             <div className='flex flex-wrap items-center gap-2.5'>
               <Button asChild className={`${RISE} px-5.5`} style={at(ACTIONS_S)}>
@@ -81,15 +82,15 @@ const Hero = ({ locale }: { locale: Locale }) => {
               <dd {...row(0, 'text-foreground')}>{site.role}</dd>
               <dt {...row(1, 'font-mono text-syntax-keyword')}>{copy.based}</dt>
               <dd {...row(1, 'text-foreground')}>
-                {site.city}, {site.country},{' '}
+                {profile.city}, {profile.country},{' '}
                 <span className='font-mono'>
-                  <LocalTime timeZone={site.timeZone} locale={locale} />
+                  <LocalTime timeZone={profile.timeZone} locale={locale} />
                 </span>
               </dd>
               <dt {...row(2, 'font-mono text-syntax-keyword')}>{copy.stack}</dt>
-              <dd {...row(2, 'text-foreground')}>{site.stack.join(', ')}</dd>
+              <dd {...row(2, 'text-foreground')}>{profile.stack.join(', ')}</dd>
               <dt {...row(3, 'font-mono text-syntax-keyword')}>{copy.xp}</dt>
-              <dd {...row(3, 'text-foreground')}>{plural(locale, site.xpYears, copy.years)}</dd>
+              <dd {...row(3, 'text-foreground')}>{plural(locale, profile.xpYears, copy.years)}</dd>
             </dl>
           </PortraitCard>
         </div>

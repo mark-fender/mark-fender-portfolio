@@ -1,31 +1,76 @@
+import { cache } from 'react';
+import { z } from 'zod';
+import type { Localized } from '@/lib/i18n';
+import { entry, fetchSingle, localized, shared, text } from './cms';
+
+// Who the site is for. It stays in code: static metadata and the site URL are read where nothing
+// can wait for the CMS. Everything else about the profile is edited in Strapi. The portrait is a static
+// file, public/assets/photo.jpeg.
 export const site = {
   name: 'Marek Lipčák',
   // Footer wordmark: the handle, so the name isn't repeated once more at the foot of the page.
   wordmark: 'markfender',
   url: 'https://www.markfender.dev/',
   role: 'Frontend Software Engineer',
-  city: 'Košice',
-  country: 'SK',
-  timeZone: 'Europe/Bratislava',
-  headline: {
-    en: 'Making complex software feel simple.',
-    sk: 'Tvorím zložitý softvér, ktorý sa jednoducho používa.',
-  },
-  intro: {
-    en: "I'm Marek, a software engineer who enjoys understanding how things work and finding ways to make them better. I care about the details that make software feel intuitive, and I believe good solutions don't need to be complicated.",
-    sk: 'Som Marek, softvérový inžinier, ktorého baví pochopiť, ako veci fungujú, a hľadať spôsoby, ako ich vylepšiť. Záleží mi na detailoch, vďaka ktorým pôsobí softvér intuitívne, a verím, že dobré riešenia nemusia byť zložité.',
-  },
-  // Page description and share card. Keep it to one sentence without numbers that go stale.
-  description: {
-    en: 'Frontend engineer from Košice. I build React and TypeScript frontends for complex web apps, and now work on ArkMap, a network discovery and topology platform.',
-    sk: 'Frontendový inžinier z Košíc. Robím frontendy v Reacte a TypeScripte pre zložité webové aplikácie a teraz pracujem na ArkMap, platforme na objavovanie sietí a správu ich topológie.',
-  },
-  stack: ['React', 'TypeScript', 'MobX-State-Tree'],
-  xpYears: 9,
 } as const;
 
-export const socials = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/marek-lip%C4%8D%C3%A1k/' },
-  { label: 'GitHub', href: 'https://github.com/mark-fender' },
-  { label: 'Instagram', href: 'https://www.instagram.com/marek_lipcak/' },
-] as const;
+// Each label needs an icon in features/contact/icons.ts; the CMS offers the same three.
+export const socialLabels = ['LinkedIn', 'GitHub', 'Instagram'] as const;
+export type SocialLabel = (typeof socialLabels)[number];
+export type Social = { label: SocialLabel; href: string };
+
+export type Profile = {
+  city: string;
+  country: string;
+  timeZone: string;
+  headline: Localized;
+  intro: Localized;
+  // Page description and share card. Keep it to one sentence without numbers that go stale.
+  description: Localized;
+  stack: readonly string[];
+  xpYears: number;
+  socials: readonly Social[];
+};
+
+const isTimeZone = (zone: string) => {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const schema = entry.extend({
+  city: text,
+  country: z.string().regex(/^[A-Z]{2}$/, 'a two-letter country code'),
+  timeZone: text.refine(isTimeZone, 'an IANA time zone, like Europe/Bratislava'),
+  headline: text,
+  intro: text,
+  description: text,
+  stack: z.array(text).min(1),
+  xpYears: z.number().int().nonnegative(),
+  socials: z.array(
+    z.object({
+      label: z.enum(socialLabels),
+      // ASCII only: the links go into JSON-LD and headers as they are.
+      href: z.string().regex(/^https:\/\/[\x21-\x7e]+$/, 'an https URL in ASCII'),
+    }),
+  ),
+});
+
+export const getProfile = cache(async (): Promise<Profile> => {
+  const profile = await fetchSingle('site-profile', schema);
+  const { city, country, timeZone, stack, xpYears, socials } = shared(profile);
+  return {
+    city,
+    country,
+    timeZone,
+    headline: localized(profile, (p) => p.headline),
+    intro: localized(profile, (p) => p.intro),
+    description: localized(profile, (p) => p.description),
+    stack,
+    xpYears,
+    socials: socials.map(({ label, href }) => ({ label, href })),
+  };
+});

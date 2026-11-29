@@ -1,6 +1,6 @@
-import { listening, nowItems } from '../src/content/now';
 import { ui } from '../src/content/ui';
 import { localePath, locales } from '../src/lib/i18n';
+import { loadContent } from './cms';
 import { expect, test } from './fixtures';
 
 const current = {
@@ -12,10 +12,12 @@ const current = {
 
 for (const locale of locales) {
   const path = localePath(locale);
-  const label = nowItems.find((item) => item.id === 'listening')!.label[locale];
   test(`${locale}: the written listening value remains available when Spotify returns nothing`, async ({
     page,
   }) => {
+    const label = (await loadContent()).nowItems.find((item) => item.id === 'listening')!.label[
+      locale
+    ];
     await page.goto(`${path}#off-the-clock`);
     const row = page
       .locator('#off-the-clock dl > div')
@@ -31,6 +33,9 @@ for (const locale of locales) {
   test(`${locale}: polling preserves accessible names through failures and fallback`, async ({
     page,
   }) => {
+    const label = (await loadContent()).nowItems.find((item) => item.id === 'listening')!.label[
+      locale
+    ];
     await page.clock.install();
     let response: 'current' | 'invalid' | 'recent' | 'empty' = 'current';
     let requests = 0;
@@ -56,7 +61,7 @@ for (const locale of locales) {
     await expect(track).toHaveAttribute('target', '_blank');
     await expect(track).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(track.locator('.sr-only')).toHaveAttribute('lang', locale);
-    await expect(row.getByText(listening.lastPlayed[locale], { exact: true })).toHaveCount(0);
+    await expect(row.getByText(ui[locale].offTheClock.lastPlayed, { exact: true })).toHaveCount(0);
 
     response = 'invalid';
     const loaded = requests;
@@ -66,8 +71,8 @@ for (const locale of locales) {
 
     response = 'recent';
     await page.clock.fastForward(60_000);
-    await expect(row.getByText(listening.lastPlayed[locale], { exact: true })).toBeVisible();
-    await expect(row.getByText(listening.lastPlayed[locale], { exact: true })).toHaveAttribute(
+    await expect(row.getByText(ui[locale].offTheClock.lastPlayed, { exact: true })).toBeVisible();
+    await expect(row.getByText(ui[locale].offTheClock.lastPlayed, { exact: true })).toHaveAttribute(
       'lang',
       locale,
     );
@@ -80,6 +85,6 @@ for (const locale of locales) {
     await expect(row.getByText('Portugal. The Man', { exact: true })).toBeVisible();
     await expect(row.locator('.sr-only')).toHaveCount(0);
     await expect(row.getByRole('link')).toHaveCount(0);
-    await expect(row.getByText(listening.lastPlayed[locale], { exact: true })).toHaveCount(0);
+    await expect(row.getByText(ui[locale].offTheClock.lastPlayed, { exact: true })).toHaveCount(0);
   });
 }

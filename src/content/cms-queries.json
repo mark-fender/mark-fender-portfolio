@@ -1,0 +1,26 @@
+{
+  "site-profile": {
+    "localized": true,
+    "query": "populate[socials]=true"
+  },
+  "roles": {
+    "localized": true,
+    "query": "populate[points]=true&sort=from:asc&pagination[pageSize]=100"
+  },
+  "projects": {
+    "localized": true,
+    "query": "sort=order:asc&pagination[pageSize]=100"
+  },
+  "skill-groups": {
+    "localized": true,
+    "query": "sort=order:asc&pagination[pageSize]=100"
+  },
+  "off-the-clock": {
+    "localized": true,
+    "query": "populate[items]=true"
+  },
+  "travel": {
+    "localized": false,
+    "query": ""
+  }
+}

@@ -81,6 +81,7 @@ const en = {
       "I'm happiest outdoors, ideally somewhere with mountains and no plans, and I'll take the long way round if there's something new to see. At home it's music, coffee and whatever idea I'm trying out at the moment.",
     now: 'Now',
     photos: 'Photos',
+    lastPlayed: 'last played',
   },
   contact: {
     heading: "Let's talk about working together",
@@ -200,6 +201,7 @@ const sk: UiCopy = {
       'Najlepšie mi je vonku, ideálne niekde pri horách a bez plánu, a keď je čo nové vidieť, rád pôjdem dlhšou cestou. Doma je to hudba, káva a vždy nejaký nový nápad, ktorý práve skúšam.',
     now: 'Teraz',
     photos: 'Fotky',
+    lastPlayed: 'naposledy hrané',
   },
   contact: {
     heading: 'Poďme sa porozprávať o spolupráci',

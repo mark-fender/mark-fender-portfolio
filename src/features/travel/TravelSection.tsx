@@ -2,15 +2,20 @@ import * as m from 'motion/react-client';
 import RevealHeading from '@/components/motion/RevealHeading';
 import Section from '@/components/section/Section';
 import SurfaceCard from '@/components/SurfaceCard';
-import { visited } from '@/content/travel';
+import { getVisited } from '@/content/travel';
 import { ui } from '@/content/ui';
 import { delayed, inView, variants } from '@/design-system/motion';
 import { fill, type Locale } from '@/lib/i18n';
 import Globe from './Globe';
-import { placeName } from './names';
+import { isCountryCode, placeName } from './names';
 
-const TravelSection = ({ locale }: { locale: Locale }) => {
+const TravelSection = async ({ locale }: { locale: Locale }) => {
   const copy = ui[locale].travel;
+  const places = await getVisited();
+  const unknown = places.filter((code) => !isCountryCode(code));
+  if (unknown.length > 0)
+    throw new Error(`The CMS lists places that are not on the globe: ${unknown.join(', ')}.`);
+  const visited = places.filter(isCountryCode);
   const visitedList = new Intl.ListFormat(locale).format(
     visited.map((code) => placeName(code, locale)),
   );

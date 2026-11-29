@@ -16,12 +16,21 @@ test('scrolling updates the active section', async ({ page, isMobile }) => {
         behavior: 'instant',
       });
     });
-    if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
+    const menu = page.getByRole('button', { name: 'Open menu' });
+    // No scroll into view: it counts <html>'s scroll padding as off screen, so it would scroll
+    // the page to centre the sticky header's button and move the section under test.
+    if (isMobile) await menu.click({ scroll: 'none' });
     const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
     await expect(nav.locator('a[aria-current]')).toHaveText(label!);
     if (isMobile) {
+      // Where the section sits on screen; content loading above it may still move scrollY.
+      const top = () => page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top);
+      const before = await top();
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toBeHidden();
+      // Dismissing hands focus back to the trigger without scrolling the page to it.
+      await expect(menu).toBeFocused();
+      expect(Math.abs((await top()) - before)).toBeLessThan(2);
     }
   }
 });

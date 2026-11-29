@@ -27,9 +27,9 @@ import {
   SiZod,
 } from 'react-icons/si';
 import { TbApi, TbMasksTheater, TbPlugConnected } from 'react-icons/tb';
-import type { SkillName } from '@/content/skills';
 
-export const skillIcons: Record<SkillName, IconType> = {
+// Every skill the CMS lists needs an icon here: the Skills section fails the build otherwise.
+export const skillIcons = {
   TypeScript: SiTypescript,
   JavaScript: SiJavascript,
   HTML: SiHtml5,
@@ -58,4 +58,8 @@ export const skillIcons: Record<SkillName, IconType> = {
   Git: SiGit,
   Docker: SiDocker,
   'GitLab CI': SiGitlab,
-};
+} satisfies Record<string, IconType>;
+
+export type SkillName = keyof typeof skillIcons;
+
+export const isSkillName = (name: string): name is SkillName => Object.hasOwn(skillIcons, name);

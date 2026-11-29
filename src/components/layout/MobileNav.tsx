@@ -39,6 +39,7 @@ const MobileNav = ({ links, active, onNavigate, copy }: Props) => {
   // The dialog locks page scroll while open, so the jump waits until it has closed.
   const target = useRef<string | null>(null);
   const wheel = useRef<HTMLUListElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const rows = useRef<(HTMLAnchorElement | null)[]>([]);
   const frame = useRef(0);
   const spin = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -108,6 +109,7 @@ const MobileNav = ({ links, active, onNavigate, copy }: Props) => {
       }}>
       <Dialog.Trigger asChild>
         <button
+          ref={trigger}
           type='button'
           aria-label={copy.openMenu}
           style={lightStyle('menu')}
@@ -143,9 +145,12 @@ const MobileNav = ({ links, active, onNavigate, copy }: Props) => {
               onCloseAutoFocus={(e) => {
                 const hash = target.current;
                 target.current = null;
-                if (!hash) return;
-                // Move focus to the destination so the next Tab continues there.
                 e.preventDefault();
+                if (!hash) {
+                  trigger.current?.focus({ preventScroll: true });
+                  return;
+                }
+                // Move focus to the destination so the next Tab continues there.
                 requestAnimationFrame(() => {
                   history.pushState(null, '', hash);
                   const section = document.querySelector<HTMLElement>(hash);

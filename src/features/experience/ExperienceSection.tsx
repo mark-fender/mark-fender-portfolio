@@ -3,18 +3,19 @@ import { Fragment } from 'react';
 import RevealHeading from '@/components/motion/RevealHeading';
 import Section from '@/components/section/Section';
 import TagList from '@/components/TagList';
-import { roles } from '@/content/experience';
+import { getRoles } from '@/content/experience';
 import { ui } from '@/content/ui';
 import { variants } from '@/design-system/motion';
 import { type Locale } from '@/lib/i18n';
 import { formatRange, formatTenure, monthsIn } from './duration';
 import ExperienceTimeline from './ExperienceTimeline';
 
-const ExperienceSection = ({ locale }: { locale: Locale }) => {
+const ExperienceSection = async ({ locale }: { locale: Locale }) => {
   const copy = ui[locale].experience;
+  const roles = await getRoles();
 
   const panels = roles.map((role) => (
-    <Fragment key={role.company}>
+    <Fragment key={role.id}>
       <div className='flex max-w-75 flex-[1_1_240px] flex-col gap-2'>
         <m.h3 variants={variants.item} className='text-feature'>
           {role.company}
@@ -61,6 +62,7 @@ const ExperienceSection = ({ locale }: { locale: Locale }) => {
       <ExperienceTimeline
         label={copy.tabs}
         roles={roles.map((role) => ({
+          id: role.id,
           company: role.company,
           year: role.from.year,
           months: monthsIn(role.from, role.to),
