@@ -7,7 +7,7 @@ type Spy = readonly { id: string; nav: string }[];
 const SETTLE_MS = 100;
 // Keep the clicked item active until scrolling settles.
 const SCROLL_IDLE_MS = 150;
-// Release even if no scroll starts or the mobile sheet is still closing.
+// Release even if no scroll starts or the mobile menu is still closing.
 const SCROLL_START_MS = 1000;
 
 // Pin clicked links so intermediate sections do not flash during smooth scrolling.

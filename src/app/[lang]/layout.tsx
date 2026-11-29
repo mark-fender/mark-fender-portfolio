@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import '@/app/globals.css';
 import Footer from '@/components/layout/Footer';
 import Header from '@/components/layout/Header';
-import { Toaster } from '@/components/ui/sonner';
 import Providers from '@/app/providers';
 import { navLinks, spySections } from '@/content/nav';
 import { site, socials } from '@/content/site';
@@ -131,12 +130,12 @@ const RootLayout = async ({ children, params }: LayoutProps<'/[lang]'>) => {
           {children}
           <Footer
             name={site.name}
+            wordmark={site.wordmark}
             city={site.city}
             timeZone={site.timeZone}
             locale={locale}
             backToTop={copy.footer.backToTop}
           />
-          <Toaster position='top-right' containerAriaLabel={copy.notifications} />
         </Providers>
         <script
           type='application/ld+json'

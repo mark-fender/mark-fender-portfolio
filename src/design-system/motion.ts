@@ -17,6 +17,8 @@ export const duration = {
 
 export const spring = {
   navPill: { type: 'spring', duration: 0.35, bounce: 0 },
+  // The mobile menu rising into place.
+  sheet: { type: 'spring', duration: 0.5, bounce: 0.2 },
   tilt: { stiffness: 100, damping: 30, mass: 2 },
 } as const;
 
@@ -36,7 +38,8 @@ export const GLOBE_LIGHT_DELAY_MS = 350;
 export const GLOBE_LIGHT_STEP_MS = 95;
 export const GLOBE_LIGHT_MS = 520;
 
-export const CLOCK_TICK_MS = 15_000;
+// A reply faster than this would only flash the Send button's spinner.
+export const SEND_SPINNER_MIN_MS = 600;
 
 // The bottom margin keeps entrances from finishing at the viewport edge.
 export const inView = { once: true, amount: 0.3, margin: '0px 0px -8% 0px' } as const;

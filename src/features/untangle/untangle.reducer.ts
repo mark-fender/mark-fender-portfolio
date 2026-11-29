@@ -63,9 +63,14 @@ export const reducer = (s: State, a: Action): State => {
       return s.drag === null ? s : { ...s, pos: place(s.pos, s.drag, a.to) };
     case 'drop':
       return s.drag === null ? s : settle(s, s.pos, a.at);
+    // Arrow keys hold the node like a pointer does; the board drops it once the keys rest.
+    // The press that clears the last crossing ends the move at once, timed to that press.
     case 'nudge': {
+      if (s.drag !== null && s.drag !== a.node) return s;
       const [x, y] = s.pos[a.node]!;
-      return settle(s, place(s.pos, a.node, [x + a.by[0], y + a.by[1]]), a.at);
+      const pos = place(s.pos, a.node, [x + a.by[0], y + a.by[1]]);
+      if (crossingSet(pos, levelAt(s.level).edges).count === 0) return settle(s, pos, a.at);
+      return { ...s, pos, drag: a.node, startedAt: s.startedAt ?? a.at };
     }
     case 'solve':
       return { ...s, pos: levelAt(s.level).solved, drag: null, solved: true, helped: true };

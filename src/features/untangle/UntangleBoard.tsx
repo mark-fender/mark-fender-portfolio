@@ -1,6 +1,6 @@
 'use client';
 import { animate, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useReducer, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useEffectEvent, useReducer, useRef, useState, type PointerEvent } from 'react';
 import type { UiCopy } from '@/content/ui';
 import { delayed, duration, ease, stagger, variants } from '@/design-system/motion';
 import { fill, plural, type Locale } from '@/lib/i18n';
@@ -17,6 +17,7 @@ const ARROWS: Record<string, Point> = {
   ArrowUp: [0, -2],
   ArrowDown: [0, 2],
 };
+const KEY_REST_MS = 200;
 
 const pill =
   'inline-flex min-h-11 items-center rounded-full text-ui font-medium transition-[scale,border-color,opacity] duration-fast ease-out-strong active:scale-[.97] aria-disabled:pointer-events-none aria-disabled:opacity-45';
@@ -27,7 +28,6 @@ const stat = 'flex flex-col gap-1.5 rounded-xl border border-border p-3.5';
 const figure = 'text-2xl/tight text-foreground tabular-nums';
 
 const NODE_S = 0.32;
-const NODES_S = 0.7;
 const LINES_S = 0.95;
 // The first round waits for the board's frame to arrive.
 const FIRST_LEAD_S = 0.5;
@@ -58,7 +58,6 @@ const Board = ({ locale, copy, shown }: Props) => {
   const reach = reduce ? 1 : intro.reach;
   const playable = phase === 'done';
   const lead = round === 0 ? FIRST_LEAD_S : 0;
-  const step = NODES_S / Math.max(labels.length - 1, 1);
 
   useEffect(() => {
     if (!shown || reduce) return;
@@ -73,7 +72,7 @@ const Board = ({ locale, copy, shown }: Props) => {
           onComplete: () => setIntro({ phase: 'done', reach: 1 }),
         });
       },
-      (lead + NODES_S + NODE_S * 0.5) * 1000,
+      (lead + NODE_S * 0.5) * 1000,
     );
     return () => {
       clearTimeout(timer);
@@ -106,6 +105,29 @@ const Board = ({ locale, copy, shown }: Props) => {
     held.current = null;
     dispatch({ type: 'drop', at: Date.now() });
   };
+
+  // A keyboard move is every arrow press on a node until the keys have rested for KEY_REST_MS,
+  // so holding a key, or tapping it a few times in a row, counts once.
+  const arrowsDown = useRef(new Set<string>());
+  const keyRest = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const keyMoving = useRef(false);
+  const endKeyMove = (at: number) => {
+    clearTimeout(keyRest.current);
+    arrowsDown.current.clear();
+    if (!keyMoving.current) return;
+    keyMoving.current = false;
+    dispatch({ type: 'drop', at });
+  };
+  // A key released in another tab or app never reaches the node: end the move when the page loses focus.
+  const onPageBlur = useEffectEvent(() => endKeyMove(Date.now()));
+  useEffect(() => {
+    const end = () => onPageBlur();
+    window.addEventListener('blur', end);
+    return () => {
+      window.removeEventListener('blur', end);
+      clearTimeout(keyRest.current);
+    };
+  }, []);
 
   const neighbours = labels.map((_, i) =>
     edges.flatMap(([a, b]) => (a === i ? [labels[b]] : b === i ? [labels[a]] : [])).join(', '),
@@ -196,21 +218,31 @@ const Board = ({ locale, copy, shown }: Props) => {
               className='group cursor-grab touch-none outline-none'
               onPointerDown={(e) => {
                 if (!playable || held.current !== null) return;
+                endKeyMove(Date.now());
                 held.current = e.pointerId;
                 e.currentTarget.ownerSVGElement?.setPointerCapture(e.pointerId);
                 dispatch({ type: 'grab', node: i, at: Date.now() });
               }}
               onKeyDown={(e) => {
                 const by = ARROWS[e.key];
-                if (!by || !playable) return;
+                if (!by || !playable || held.current !== null) return;
                 e.preventDefault();
+                clearTimeout(keyRest.current);
+                arrowsDown.current.add(e.key);
+                keyMoving.current = true;
                 dispatch({ type: 'nudge', node: i, by, at: Date.now() });
-              }}>
+              }}
+              onKeyUp={(e) => {
+                if (!arrowsDown.current.delete(e.key) || arrowsDown.current.size > 0) return;
+                keyRest.current = setTimeout(() => endKeyMove(Date.now()), KEY_REST_MS);
+              }}
+              // Tabbing away (or clicking elsewhere) ends the move at once.
+              onBlur={() => endKeyMove(Date.now())}>
               <motion.g
                 style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
                 initial={reduce ? false : { scale: 0, opacity: 0 }}
                 animate={phase === 'waiting' ? undefined : { scale: 1, opacity: 1 }}
-                transition={{ delay: lead + i * step, duration: NODE_S, ease: ease.out }}>
+                transition={{ delay: lead, duration: NODE_S, ease: ease.out }}>
                 {/* Grab area: 44px across on a phone. */}
                 <circle
                   cx={x}
@@ -247,7 +279,7 @@ const Board = ({ locale, copy, shown }: Props) => {
                 textAnchor='middle'
                 initial={reduce ? false : { opacity: 0 }}
                 animate={phase === 'waiting' ? undefined : { opacity: 1 }}
-                transition={{ delay: lead + i * step + 0.12, duration: duration.base }}
+                transition={{ delay: lead + 0.12, duration: duration.base }}
                 className='pointer-events-none fill-muted-foreground font-mono text-[1.9px] max-[920px]:hidden'>
                 {labels[i]}
               </motion.text>

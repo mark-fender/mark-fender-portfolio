@@ -1,5 +1,7 @@
 export const site = {
   name: 'Marek Lipčák',
+  // Footer wordmark: the handle, so the name isn't repeated once more at the foot of the page.
+  wordmark: 'markfender',
   url: 'https://www.markfender.dev/',
   role: 'Frontend Software Engineer',
   city: 'Košice',

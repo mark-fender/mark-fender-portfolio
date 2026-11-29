@@ -48,7 +48,7 @@ describe('sendEmail', () => {
     expect(await sendEmail(form())).toEqual({ error: null });
   });
 
-  it('blocks the 4th valid submit from one IP', async () => {
+  it('allows three messages per IP and blocks the next', async () => {
     for (let i = 0; i < 3; i++) expect(await sendEmail(form())).toEqual({ error: null });
     expect(await sendEmail(form())).toEqual({
       error: 'Too many messages. Please try again later.',
@@ -107,6 +107,21 @@ describe('sendEmail', () => {
     });
   });
 
+  it('lets the sender retry after a failed delivery or a missing configuration', async () => {
+    send.mockRejectedValueOnce(new Error('down'));
+    expect(await sendEmail(form())).toEqual({
+      error: 'Failed to send email. Please try again later.',
+    });
+    vi.stubEnv('MY_EMAIL', '');
+    expect(await sendEmail(form())).toEqual({ error: 'Email service not configured' });
+    vi.stubEnv('MY_EMAIL', 'me@example.com');
+    for (let i = 0; i < 3; i++) expect(await sendEmail(form())).toEqual({ error: null });
+    expect(await sendEmail(form())).toEqual({
+      error: 'Too many messages. Please try again later.',
+    });
+    expect(send).toHaveBeenCalledTimes(4);
+  });
+
   it('handles a rejected delivery without exposing provider details', async () => {
     send.mockRejectedValueOnce(new Error('private provider information'));
     expect(await sendEmail(form({ locale: 'sk' }))).toEqual({
@@ -160,12 +175,32 @@ describe('sendEmail', () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
-  it('counts invalid submissions toward the limit and localizes the throttle error', async () => {
+  it('does not count rejected submissions toward the message allowance, and localizes the throttle error', async () => {
     for (let i = 0; i < 3; i++) await sendEmail(form({ senderName: '' }));
+    for (let i = 0; i < 3; i++) expect(await sendEmail(form())).toEqual({ error: null });
     expect(await sendEmail(form({ locale: 'sk' }))).toEqual({
       error: 'Príliš veľa správ. Skúste to prosím neskôr.',
     });
+    expect(send).toHaveBeenCalledTimes(3);
+  });
+
+  it('caps every request per IP, so invalid or failing submissions cannot repeat freely', async () => {
+    for (let i = 0; i < 20; i++) {
+      expect(await sendEmail(form({ senderName: '' }))).toMatchObject({ field: 'senderName' });
+    }
+    expect(await sendEmail(form())).toEqual({
+      error: 'Too many messages. Please try again later.',
+    });
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it('bounds retries when every delivery fails', async () => {
+    send.mockRejectedValue(new Error('down'));
+    for (let i = 0; i < 20; i++) await sendEmail(form());
+    expect(await sendEmail(form())).toEqual({
+      error: 'Too many messages. Please try again later.',
+    });
+    expect(send).toHaveBeenCalledTimes(20);
   });
 
   it('uses x-real-ip before the forwarded chain to identify a sender', async () => {

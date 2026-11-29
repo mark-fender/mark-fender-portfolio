@@ -139,9 +139,7 @@ const ExperienceTimeline = ({ label, roles, panels }: Props) => {
                   aria-hidden
                   className='flex flex-col items-start gap-1.5 font-mono text-caption whitespace-nowrap text-muted-foreground min-[820px]:flex-row min-[820px]:items-center min-[820px]:gap-2'>
                   {role.year}
-                  {role.current && (
-                    <NowDot className='shrink-0 max-[820px]:mr-0.5 max-[820px]:self-end' />
-                  )}
+                  {role.current && <NowDot className='shrink-0' />}
                 </span>
                 <span
                   aria-hidden

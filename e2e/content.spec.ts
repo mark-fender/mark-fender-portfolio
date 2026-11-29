@@ -13,7 +13,6 @@ for (const locale of ['en', 'sk'] as const) {
 
   test(`${locale}: hero, projects, skills, socials, and footer render the published content`, async ({
     page,
-    isMobile,
   }) => {
     await page.goto(path);
     const hero = page.locator('#home');
@@ -40,6 +39,10 @@ for (const locale of ['en', 'sk'] as const) {
         ? project.summary[locale].replace(project.link.label, project.link.label + cue)
         : project.summary[locale];
       await expect(page.locator(`#project-${project.slug}`)).toHaveText(summary);
+      await expect(page.locator(`#project-${project.slug}`)).toHaveCSS(
+        '-webkit-line-clamp',
+        'none',
+      );
     }
     const projectLink = projectSection.getByRole('link', {
       name: `cat.com (${copy.newTab})`,
@@ -48,7 +51,8 @@ for (const locale of ['en', 'sk'] as const) {
     await expect(projectLink).toHaveAttribute('href', 'https://www.cat.com');
     await expect(projectLink).toHaveAttribute('target', '_blank');
     await expect(projectLink).toHaveAttribute('rel', 'noopener noreferrer');
-    if (!isMobile) await expect(projectSection.getByRole('button')).toHaveCount(0);
+    // Summaries show in full at every width, with no Read more toggle.
+    await expect(projectSection.getByRole('button')).toHaveCount(0);
 
     const skills = page.locator('#skills');
     await expect(skills.getByRole('heading', { level: 2 })).toHaveText(copy.skills.heading);
@@ -156,8 +160,44 @@ for (const locale of ['en', 'sk'] as const) {
 
     const footer = page.getByRole('contentinfo');
     await footer.scrollIntoViewIfNeeded();
-    await expect(footer.getByText('↑', { exact: true })).toBeVisible();
+    await expect(footer.getByRole('link')).toBeVisible();
     await expect(footer.getByRole('link')).toHaveAccessibleName(copy.footer.backToTop);
+  });
+
+  test(`${locale}: back-to-top opens on keyboard focus only where the footer has room`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Sets its own viewports; one run covers both.');
+    // No width transition, so each measurement is the settled size, never a mid-animation 44px.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const footer = page.getByRole('contentinfo');
+    const top = footer.getByRole('link', { name: copy.footer.backToTop, exact: true });
+    const clock = footer.locator('time');
+    const focusByKeyboard = async () => {
+      await top.focus();
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      await expect(top).toBeFocused();
+    };
+    const clearOfClock = async () => {
+      const [link, time] = [await top.boundingBox(), await clock.boundingBox()];
+      expect(link!.x).toBeGreaterThanOrEqual(time!.x + time!.width);
+    };
+
+    // 320px: three footer columns can't fit the pill, so it stays a circle.
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto(path);
+    await footer.scrollIntoViewIfNeeded();
+    await focusByKeyboard();
+    await expect.poll(async () => (await top.boundingBox())!.width).toBe(44);
+    await clearOfClock();
+
+    // From `sm` up it opens to its label and still clears the clock.
+    await page.setViewportSize({ width: 640, height: 700 });
+    await focusByKeyboard();
+    await expect.poll(async () => (await top.boundingBox())!.width).toBeGreaterThan(100);
+    await clearOfClock();
   });
 
   test(`${locale}: experience tabs expose every role and support keyboard navigation`, async ({
@@ -184,22 +224,5 @@ for (const locale of ['en', 'sk'] as const) {
     await expect(experience.getByRole('tabpanel').getByRole('heading', { level: 3 })).toHaveText(
       'Workflows',
     );
-  });
-
-  test(`${locale}: project summaries expand and collapse on mobile`, async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'Desktop summaries are always fully shown.');
-    await page.goto(path);
-    const summary = page.locator('#project-arkmap');
-    const toggle = page.getByRole('button', { name: copy.projects.readMore, exact: true }).first();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(toggle).toHaveAttribute('aria-controls', 'project-arkmap');
-    await expect(summary).toHaveCSS('-webkit-line-clamp', '2');
-    await toggle.click();
-    const collapse = page.getByRole('button', { name: copy.projects.showLess, exact: true });
-    await expect(collapse).toHaveAttribute('aria-expanded', 'true');
-    await expect(summary).toHaveCSS('-webkit-line-clamp', 'none');
-    await collapse.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(summary).toHaveCSS('-webkit-line-clamp', '2');
   });
 }

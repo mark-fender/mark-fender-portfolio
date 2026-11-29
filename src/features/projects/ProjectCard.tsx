@@ -5,7 +5,6 @@ import type { Project } from '@/content/projects';
 import { ui } from '@/content/ui';
 import type { Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import Summary from './Summary';
 
 const SummaryText = ({
   summary,
@@ -52,9 +51,11 @@ const ProjectText = ({ project, locale, className }: Props & { className?: strin
         <h3 className='text-feature'>{project.title}</h3>
       </div>
       <div className='flex flex-1 flex-col gap-3.5'>
-        <Summary id={`project-${project.slug}`} readMore={copy.readMore} showLess={copy.showLess}>
+        <p
+          id={`project-${project.slug}`}
+          className='max-w-measure text-body/[1.65] text-muted-foreground'>
           <SummaryText summary={project.summary[locale]} link={project.link} locale={locale} />
-        </Summary>
+        </p>
         <TagList tags={project.tags} className='mt-auto' />
       </div>
     </div>

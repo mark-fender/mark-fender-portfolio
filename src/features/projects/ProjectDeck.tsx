@@ -55,7 +55,7 @@ const ProjectDeck = ({ children }: { children: ReactNode }) => {
       setStack(top + (els.length - 1) * DECK_OFFSET_PX + tallest <= window.innerHeight);
     };
     measure();
-    // Observe text so min-height does not prevent cards shrinking when a summary closes.
+    // Observe text so min-height does not prevent cards shrinking when text reflows.
     const observer = new ResizeObserver(measure);
     els.forEach((el) => el.querySelectorAll('h3, p, ul').forEach((text) => observer.observe(text)));
     window.addEventListener('resize', measure);

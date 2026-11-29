@@ -133,19 +133,21 @@ const OffTheClock = ({ locale }: { locale: Locale }) => {
             </dl>
           </SurfaceCard>
         </m.div>
-        <div
+        {/* Reveal is driven by the strip, not each card: on mobile the off-screen
+            cards would otherwise sit at their hidden offset until swiped to. */}
+        <m.div
+          initial='hidden'
+          whileInView='show'
+          viewport={inView}
           role='region'
           aria-label={copy.photos}
           tabIndex={0}
-          className='flex min-w-0 flex-[2_1_620px] gap-2.5 overflow-x-auto max-[920px]:snap-x max-[920px]:snap-mandatory min-[920px]:grid min-[920px]:grid-cols-3 min-[920px]:gap-4 min-[920px]:overflow-visible'>
+          className='flex min-w-0 flex-[2_1_620px] gap-2.5 overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-none max-[920px]:-my-1 max-[920px]:py-1 max-[920px]:snap-x max-[920px]:snap-mandatory min-[920px]:grid min-[920px]:grid-cols-3 min-[920px]:gap-4 min-[920px]:overflow-visible'>
           {photos.map(({ src, alt, caption, focus }, i) => {
             const enter = photoIn(i);
             return (
               <m.div
                 key={src}
-                initial='hidden'
-                whileInView='show'
-                viewport={inView}
                 variants={enter.card}
                 className='flex min-h-55 w-[70%] shrink-0 snap-start min-[920px]:min-h-85 min-[920px]:w-auto'>
                 <SurfaceCard interactive className='flex flex-1 rounded-xl bg-surface-raised p-2.5'>
@@ -172,7 +174,7 @@ const OffTheClock = ({ locale }: { locale: Locale }) => {
               </m.div>
             );
           })}
-        </div>
+        </m.div>
       </div>
     </Section>
   );

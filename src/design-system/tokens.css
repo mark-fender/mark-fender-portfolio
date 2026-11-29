@@ -15,8 +15,6 @@
   --background: var(--surface-0);
   --card: var(--surface-1);
   --card-foreground: var(--foreground);
-  --popover: var(--surface-2);
-  --popover-foreground: var(--foreground);
   --surface-raised: var(--surface-2);
 
   /* Text */
@@ -66,7 +64,6 @@
 
   --background: var(--surface-0);
   --card: var(--surface-1);
-  --popover: var(--surface-1);
   --surface-raised: var(--surface-2);
 
   --foreground: #1f2328; /* 14.0:1 */
@@ -115,8 +112,6 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
   --color-surface-raised: var(--surface-raised);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);

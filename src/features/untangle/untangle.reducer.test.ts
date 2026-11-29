@@ -21,10 +21,18 @@ describe('reducer', () => {
     expect(reducer(s, { type: 'drop', at: 1 })).toBe(s);
   });
 
-  it('nudges by keyboard, one move per press', () => {
-    const s = reducer(start(0), { type: 'nudge', node: 1, by: [2, 0], at: 5 });
-    expect(s.pos[1]![0]).toBeCloseTo(start(0).pos[1]![0] + 2);
-    expect(s.moves).toBe(1);
+  it('holds a node while it is nudged by keyboard and counts one move on drop', () => {
+    let s = reducer(start(0), { type: 'nudge', node: 1, by: [2, 0], at: 5 });
+    s = reducer(s, { type: 'nudge', node: 1, by: [2, 0], at: 6 });
+    expect(s.pos[1]![0]).toBeCloseTo(start(0).pos[1]![0] + 4);
+    expect(s).toMatchObject({ drag: 1, moves: 0, startedAt: 5 });
+    s = reducer(s, { type: 'drop', at: 300 });
+    expect(s).toMatchObject({ drag: null, moves: 1 });
+  });
+
+  it('ignores a nudge on another node while one is held', () => {
+    const s = reducer(start(0), { type: 'grab', node: 0, at: 0 });
+    expect(reducer(s, { type: 'nudge', node: 1, by: [2, 0], at: 1 })).toBe(s);
   });
 
   it('is solved when the last crossing goes, with the time it took', () => {
@@ -80,6 +88,7 @@ describe('reducer', () => {
     s = reducer(s, { type: 'grab', node: 1, at: 2000 });
     s = reducer(s, { type: 'drop', at: 3000 });
     s = reducer(s, { type: 'nudge', node: 1, by: [1, 0], at: 4000 });
+    s = reducer(s, { type: 'drop', at: 4200 });
     expect(s).toMatchObject({ startedAt: 0, moves: 3, seconds: 0, solved: false, drag: null });
   });
 
@@ -105,9 +114,14 @@ describe('reducer', () => {
     expect(s).toMatchObject({ solved: true, helped: false, seconds, moves: 1 });
   });
 
-  it('can solve through a keyboard move and starts its clock on that interaction', () => {
-    const s = reducer(start(0, first.solved), { type: 'nudge', node: 0, by: [0, 0], at: 5000 });
-    expect(s).toMatchObject({ solved: true, helped: false, seconds: 1, startedAt: 5000, moves: 1 });
+  it('solves on the keyboard press that clears the last crossing, timed to that press', () => {
+    let s = reducer(start(0), { type: 'nudge', node: 0, by: [2, 0], at: 1000 });
+    expect(s.solved).toBe(false);
+    s = { ...s, pos: first.solved };
+    s = reducer(s, { type: 'nudge', node: 0, by: [0, 0], at: 2400 });
+    expect(s).toMatchObject({ solved: true, drag: null, seconds: 1, startedAt: 1000, moves: 1 });
+    // The drop sent once the keys rest finds a finished board and changes nothing.
+    expect(reducer(s, { type: 'drop', at: 2600 })).toBe(s);
   });
 
   it('clears an active drag when showing the solution and freezes every interaction', () => {

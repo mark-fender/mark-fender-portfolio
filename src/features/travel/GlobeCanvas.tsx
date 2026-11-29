@@ -118,9 +118,11 @@ const createGlobe = (
   let pixelRatio = 1;
   let colors = { sphere: '', line: '', land: '', hover: '', visited: '' };
 
+  // The sphere's radius for a canvas `half` wide, in whatever units `half` is given in.
+  const radius = (half: number) => half * GLOBE_FILL * at.zoom;
   const view = (): View => {
     const half = canvas.width / 2;
-    return { m: rotation(at.lon, at.lat), cx: half, cy: half, r: half * GLOBE_FILL * at.zoom };
+    return { m: rotation(at.lon, at.lat), cx: half, cy: half, r: radius(half) };
   };
   const traceCountry = (path: Path2D, rings: Float32Array[], v: View) => {
     let seen = false;
@@ -252,8 +254,10 @@ const createGlobe = (
   const on = <K extends keyof HTMLElementEventMap>(
     type: K,
     listener: (e: HTMLElementEventMap[K]) => void,
-    // Not passive: the zoom gestures must be able to stop the browser zooming the whole page.
-  ) => canvas.addEventListener(type, listener, { signal: listeners.signal, passive: false });
+    // Not passive by default: the zoom gestures must be able to stop the browser zooming the
+    // whole page. A listener that never cancels passes `passive`, so it doesn't hold up scrolling.
+    passive = false,
+  ) => canvas.addEventListener(type, listener, { signal: listeners.signal, passive });
 
   on('pointerdown', (e) => {
     if (e.button !== 0) return;
@@ -288,7 +292,7 @@ const createGlobe = (
     if (!drag.moved && Math.hypot(dx, dy) < TAP_SLOP_PX) return;
     if (!drag.moved) setHover(null);
     // The point under the pointer stays under it: one radius of travel is one radian.
-    const degPerPx = 180 / Math.PI / ((canvas.clientWidth / 2) * GLOBE_FILL * at.zoom);
+    const degPerPx = 180 / Math.PI / radius(canvas.clientWidth / 2);
     const dLon = -dx * degPerPx;
     const dLat = clampLat(at.lat + dy * degPerPx) - at.lat;
     const dt = Math.max(e.timeStamp - drag.time, 1);
@@ -318,7 +322,32 @@ const createGlobe = (
     // A tap names a place on any device; after a drag only a mouse is still pointing at one.
     if (!moved || mouse) pick({ x: e.offsetX, y: e.offsetY });
   });
-  // The browser took the gesture over (a vertical swipe scrolls the page).
+  // A finger that lands on the sphere holds the globe, so a vertical drag turns it instead of
+  // scrolling the page; one that lands beside it (or on the buttons) still scrolls. touch-action
+  // is fixed for the whole canvas, so the choice is made per touch by cancelling its moves.
+  let holding = false;
+  const onSphere = ({ clientX, clientY }: Touch) => {
+    const box = canvas.getBoundingClientRect();
+    const half = box.width / 2;
+    return Math.hypot(clientX - box.left - half, clientY - box.top - half) <= radius(half);
+  };
+  on(
+    'touchstart',
+    (e) => {
+      holding ||= [...e.changedTouches].some(onSphere);
+    },
+    true,
+  );
+  on('touchmove', (e) => {
+    if (holding && e.cancelable) e.preventDefault();
+  });
+  const release = (e: TouchEvent) => {
+    // targetTouches, not touches: a finger resting elsewhere on the page never ends here.
+    if (e.targetTouches.length === 0) holding = false;
+  };
+  on('touchend', release);
+  on('touchcancel', release);
+  // The browser took the gesture over (a vertical swipe beside the sphere scrolls the page).
   on('pointercancel', (e) => {
     lift(e);
     drag = null;

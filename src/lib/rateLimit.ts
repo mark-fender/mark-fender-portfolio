@@ -9,3 +9,8 @@ export const isRateLimited = (key: string, limit = 3, windowMs = 10 * 60_000, no
   if (hits.size > 10_000) hits.clear(); // bound memory on a long-lived instance
   return limited;
 };
+
+// Hands back the latest hit, for a request that was let through but didn't go out.
+export const releaseHit = (key: string) => {
+  hits.get(key)?.pop();
+};
