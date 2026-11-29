@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Locale } from '@/lib/i18n';
 import { clockParts, formatClock } from '@/lib/time';
 
 describe('formatClock', () => {
@@ -15,7 +16,7 @@ describe('formatClock', () => {
 });
 
 describe('clockParts', () => {
-  const at = (iso: string, locale: 'en' | 'sk' = 'en') =>
+  const at = (iso: string, locale: Locale = 'en') =>
     clockParts(new Date(iso), 'Europe/Bratislava', locale);
 
   it('splits Bratislava winter time (CET) into digits', () => {

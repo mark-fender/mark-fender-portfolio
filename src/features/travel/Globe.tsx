@@ -10,12 +10,10 @@ import type { Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { CountryCode } from './data/countries';
 import type { Place } from './GlobeCanvas';
+import { ZOOMS } from './zoom';
 
 const GlobeCanvas = dynamic(() => import('./GlobeCanvas'), { ssr: false });
 
-// The buttons move between these stops; a pinch can rest anywhere between the first and the last.
-const ZOOMS = [1, 1.6, 2.4];
-const ZOOM_RANGE = [ZOOMS[0]!, ZOOMS.at(-1)!] as const;
 // A pinch rarely lands exactly on a stop: this close counts as being on it.
 const ON_STOP = 0.02;
 // aria-disabled, not disabled: at the last stop the pressed button keeps its focus.
@@ -56,7 +54,6 @@ const Globe = ({ visited, locale, copy }: Props) => {
             label={copy.label}
             zoom={zoom}
             play={shown}
-            zoomRange={ZOOM_RANGE}
             onHover={setPlace}
             onZoom={setZoom}
           />

@@ -11,6 +11,7 @@ import type { CountryCode } from './data/countries';
 import type { Locale } from '@/lib/i18n';
 import { clamp } from '@/lib/utils';
 import { placeName } from './names';
+import { MAX_ZOOM, MIN_ZOOM } from './zoom';
 import {
   GLOBE_FILL,
   graticule,
@@ -30,7 +31,6 @@ type Props = {
   label: string;
   zoom: number;
   play: boolean;
-  zoomRange: readonly [number, number];
   onHover: (place: Place | null) => void;
   // A pinch changed the zoom; the buttons need to know.
   onZoom: (zoom: number) => void;
@@ -79,11 +79,7 @@ const createGlobe = (
   ctx: CanvasRenderingContext2D,
   visited: ReadonlySet<CountryCode>,
   locale: Locale,
-  {
-    zoomRange: [minZoom, maxZoom],
-    onHover,
-    onZoom,
-  }: Pick<Props, 'zoomRange' | 'onHover' | 'onZoom'>,
+  { onHover, onZoom }: Pick<Props, 'onHover' | 'onZoom'>,
 ) => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // `at` is what is drawn; it follows `to`. Drag moves both, everything else moves only `to`.
@@ -222,18 +218,19 @@ const createGlobe = (
   function pick({ x, y }: { x: number; y: number }) {
     const scale = canvas.width / canvas.clientWidth;
     const v = view();
+    const [px, py] = [x * scale, y * scale];
+    // Off the sphere nothing can be hit: skip tracing every country.
+    if (Math.hypot(px - v.cx, py - v.cy) > v.r) return setHover(null);
     const hit = countries.find(({ rings }) => {
       const path = new Path2D();
-      return (
-        traceCountry(path, rings, v) && ctx.isPointInPath(path, x * scale, y * scale, 'evenodd')
-      );
+      return traceCountry(path, rings, v) && ctx.isPointInPath(path, px, py, 'evenodd');
     });
     setHover(hit?.code ?? null);
   }
 
   // Pinch zoom tracks the fingers directly; the buttons go through `zoomTo` and ease.
   const setZoom = (zoom: number) => {
-    const next = clamp(zoom, minZoom, maxZoom);
+    const next = clamp(zoom, MIN_ZOOM, MAX_ZOOM);
     if (next === to.zoom) return;
     to.zoom = at.zoom = next;
     onZoom(next);
@@ -437,7 +434,7 @@ const createGlobe = (
   };
 };
 
-const GlobeCanvas = ({ visited, locale, label, zoom, play, zoomRange, onHover, onZoom }: Props) => {
+const GlobeCanvas = ({ visited, locale, label, zoom, play, onHover, onZoom }: Props) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const globe = useRef<ReturnType<typeof createGlobe>>(null);
 
@@ -445,18 +442,17 @@ const GlobeCanvas = ({ visited, locale, label, zoom, play, zoomRange, onHover, o
     const ctx = canvas.current?.getContext('2d');
     if (!canvas.current || !ctx) return;
     const created = createGlobe(canvas.current, ctx, new Set(visited), locale, {
-      zoomRange,
       onHover,
       onZoom,
     });
     globe.current = created;
     return created.destroy;
-  }, [visited, locale, zoomRange, onHover, onZoom]);
+  }, [visited, locale, onHover, onZoom]);
 
   useEffect(() => globe.current?.zoomTo(zoom), [zoom]);
   useEffect(() => {
     if (play) globe.current?.start();
-  }, [play, visited, locale, zoomRange, onHover, onZoom]);
+  }, [play, visited, locale, onHover, onZoom]);
 
   return (
     <canvas

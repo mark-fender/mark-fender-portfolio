@@ -1,9 +1,10 @@
 import { ui } from '../src/content/ui';
+import { localePath, locales } from '../src/lib/i18n';
 import { expect, test } from './fixtures';
 
-for (const locale of ['en', 'sk'] as const) {
+for (const locale of locales) {
   const copy = ui[locale].contact;
-  const path = locale === 'en' ? '/' : '/sk';
+  const path = localePath(locale);
 
   test(`${locale}: contact validates required fields and email accessibly without submitting`, async ({
     page,

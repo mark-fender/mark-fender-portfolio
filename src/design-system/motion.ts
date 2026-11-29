@@ -17,7 +17,6 @@ export const duration = {
 
 export const spring = {
   navPill: { type: 'spring', duration: 0.35, bounce: 0 },
-  // The mobile menu rising into place.
   sheet: { type: 'spring', duration: 0.5, bounce: 0.2 },
   tilt: { stiffness: 100, damping: 30, mass: 2 },
 } as const;

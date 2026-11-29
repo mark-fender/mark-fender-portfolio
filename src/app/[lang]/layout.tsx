@@ -4,19 +4,20 @@ import '@/app/globals.css';
 import Footer from '@/components/layout/Footer';
 import Header from '@/components/layout/Header';
 import Providers from '@/app/providers';
-import { navLinks, spySections } from '@/content/nav';
+import { navLinks, spyIds } from '@/content/nav';
 import { site, socials } from '@/content/site';
 import { ui } from '@/content/ui';
 import {
   defaultLocale,
   fill,
-  isLocale,
   localePath,
   locales,
   ogLocale,
   otherLocale,
+  toLocale,
   type Locale,
 } from '@/lib/i18n';
+import { absoluteUrl, localeUrls, siteUrl } from '@/app/siteUrl';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
@@ -36,20 +37,15 @@ const jetbrainsMono = JetBrains_Mono({
   preload: false,
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? site.url;
-
 export const generateStaticParams = () => locales.map((lang) => ({ lang }));
 export const dynamicParams = false;
 
 // A 404 page also renders this layout, with whatever the first segment was.
-const localeOf = async (params: Promise<{ lang: string }>): Promise<Locale> => {
-  const { lang } = await params;
-  return isLocale(lang) ? lang : defaultLocale;
-};
+const localeOf = async (params: Promise<{ lang: string }>) => toLocale((await params).lang);
 
 export const generateMetadata = async ({ params }: LayoutProps<'/[lang]'>): Promise<Metadata> => {
   const locale = await localeOf(params);
-  const url = new URL(localePath(locale), siteUrl).href;
+  const url = absoluteUrl(localePath(locale));
   const description = site.description[locale];
   return {
     metadataBase: new URL(siteUrl),
@@ -61,8 +57,8 @@ export const generateMetadata = async ({ params }: LayoutProps<'/[lang]'>): Prom
     alternates: {
       canonical: url,
       languages: {
-        ...Object.fromEntries(locales.map((l) => [l, new URL(localePath(l), siteUrl).href])),
-        'x-default': new URL(localePath(defaultLocale), siteUrl).href,
+        ...localeUrls(),
+        'x-default': absoluteUrl(localePath(defaultLocale)),
       },
     },
     openGraph: {
@@ -123,7 +119,7 @@ const RootLayout = async ({ children, params }: LayoutProps<'/[lang]'>) => {
         <Providers>
           <Header
             links={navLinks(locale)}
-            spy={spySections}
+            spy={spyIds}
             locale={locale}
             copy={{ ...copy.header, home: fill(copy.header.home, { name: site.name }) }}
           />

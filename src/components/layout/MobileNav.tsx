@@ -5,6 +5,7 @@ import { Dialog } from 'radix-ui';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { duration, ease, spring } from '@/design-system/motion';
 import { clamp, cn, lightStyle } from '@/lib/utils';
+import { glassIcon } from './glassIcon';
 
 type Props = {
   links: readonly { name: string; hash: string }[];
@@ -110,7 +111,7 @@ const MobileNav = ({ links, active, onNavigate, copy }: Props) => {
           type='button'
           aria-label={copy.openMenu}
           style={lightStyle('menu')}
-          className='glass relative inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-card/60 text-foreground min-[1000px]:hidden'>
+          className={cn(glassIcon, 'min-[1000px]:hidden')}>
           <Equal className='size-4.5' strokeWidth={1.75} aria-hidden />
         </button>
       </Dialog.Trigger>

@@ -1,7 +1,7 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-type Spy = readonly { id: string; nav: string }[];
+type Spy = readonly string[];
 
 // Scrolling past several sections quickly lights up only the one it stops on.
 const SETTLE_MS = 100;
@@ -12,18 +12,17 @@ const SCROLL_START_MS = 1000;
 
 // Pin clicked links so intermediate sections do not flash during smooth scrolling.
 export default function useActiveSection(spy: Spy) {
-  const [active, setActive] = useState(spy[0]?.nav);
+  const [active, setActive] = useState(spy[0]);
   const pinned = useRef(false);
   const pin = useRef(() => {});
 
   useEffect(() => {
-    const navOf = new Map(spy.map((s) => [s.id, s.nav]));
     let current: string | undefined;
     let settle: number | undefined;
     let idle: number | undefined;
 
     const commit = () => {
-      if (!pinned.current && current) setActive(navOf.get(current));
+      if (!pinned.current && current) setActive(current);
     };
     const unpin = () => {
       pinned.current = false;
@@ -40,7 +39,7 @@ export default function useActiveSection(spy: Spy) {
       },
       { rootMargin: '-50% 0px -50% 0px' },
     );
-    spy.forEach(({ id }) => {
+    spy.forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -67,10 +66,10 @@ export default function useActiveSection(spy: Spy) {
     };
   }, [spy]);
 
-  const select = useCallback((nav: string) => {
+  const select = (id: string) => {
     pin.current();
-    setActive(nav);
-  }, []);
+    setActive(id);
+  };
 
   return [active, select] as const;
 }

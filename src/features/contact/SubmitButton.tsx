@@ -42,7 +42,7 @@ const SubmitButton = ({ status, copy }: Props) => {
     <Button
       ref={button}
       type='submit'
-      size='cta'
+
       aria-disabled={busy || undefined}
       aria-label={status === 'sending' ? copy.sending : undefined}
       onClick={onClick}

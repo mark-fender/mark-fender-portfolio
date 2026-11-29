@@ -63,8 +63,8 @@
       inset calc(var(--glass-x) * -1) calc(var(--glass-y) * -1) 0 var(--glass-far, transparent),
       inset 0 0 0 var(--glass-border) var(--glass-edge);
     transition:
-      --glass-rim 240ms var(--ease-out-strong),
-      --glass-edge 240ms var(--ease-out-strong);
+      --glass-rim var(--transition-duration-base) var(--ease-out-strong),
+      --glass-edge var(--transition-duration-base) var(--ease-out-strong);
   }
 }
 @utility glass-hover {
@@ -81,7 +81,7 @@
       var(--glass-hover-sheen, transparent),
       transparent 60%
     );
-    transition: opacity 240ms var(--ease-out-strong);
+    transition: opacity var(--transition-duration-base) var(--ease-out-strong);
   }
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -114,7 +114,7 @@
   color: var(--subtle-foreground);
   filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--glass-light) 18%, transparent))
     drop-shadow(0 0.035em 0.06em var(--glass-text-shadow));
-  transition: --glass-rim 400ms var(--ease-out-strong);
+  transition: --glass-rim var(--transition-duration-slow) var(--ease-out-strong);
   [data-theme='light'] & {
     --glass-light: #fff;
     --glass-rim: 55%;

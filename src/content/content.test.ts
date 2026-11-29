@@ -1,6 +1,7 @@
+import type { Locale } from '@/lib/i18n';
 import { describe, expect, it } from 'vitest';
 import { roles } from './experience';
-import { navLinks, sectionHeader, sections, spySections } from './nav';
+import { navLinks, sectionLabel, sections, spyIds } from './nav';
 import { nowItems, photos } from './now';
 import { projects } from './projects';
 import { site, socials } from './site';
@@ -76,22 +77,22 @@ describe('nav', () => {
     for (const { hash } of navLinks('en')) expect(ids.has(hash.slice(1)), hash).toBe(true);
   });
 
-  it('highlights each section’s own nav link', () => {
-    expect(spySections.find((s) => s.id === 'off-the-clock')?.nav).toBe('off-the-clock');
-    for (const { id, nav } of spySections) {
-      expect(nav).toBe(id);
-      expect(navLinks('en').some((l) => l.hash === `#${nav}`)).toBe(true);
-    }
+  it('watches only sections that have a nav link', () => {
+    for (const id of spyIds)
+      expect(
+        navLinks('en').some((l) => l.hash === `#${id}`),
+        id,
+      ).toBe(true);
   });
 
-  it('numbers the sections in page order', () => {
-    expect(sectionHeader('projects', 'en')).toEqual({ index: 1, label: 'Projects', total: 7 });
-    expect(sectionHeader('contact', 'sk')).toEqual({ index: 7, label: 'Kontakt', total: 7 });
+  it('labels a section in each language', () => {
+    expect(sectionLabel('projects', 'en')).toBe('Projects');
+    expect(sectionLabel('contact', 'sk')).toBe('Kontakt');
   });
 
   // The header stays on one line only while the eight labels are short.
   it('keeps the Slovak nav no longer than the English one', () => {
-    const length = (locale: 'en' | 'sk') => navLinks(locale).reduce((n, l) => n + l.name.length, 0);
+    const length = (locale: Locale) => navLinks(locale).reduce((n, l) => n + l.name.length, 0);
     expect(length('sk')).toBeLessThanOrEqual(length('en'));
   });
 });
@@ -106,7 +107,7 @@ const strings = (value: unknown, path = ''): [string, string][] => {
 
 describe('translations', () => {
   it('gives every interface string in both languages, none of them empty', () => {
-    const paths = (locale: 'en' | 'sk') => strings(ui[locale]).map(([p]) => p);
+    const paths = (locale: Locale) => strings(ui[locale]).map(([p]) => p);
     // Slovak may add a `few` plural form; nothing else may differ.
     expect(paths('sk').filter((p) => !p.endsWith('.few'))).toEqual(paths('en'));
     for (const [path, text] of strings(ui.sk)) expect(text, path).not.toBe('');

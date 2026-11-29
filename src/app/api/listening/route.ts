@@ -1,8 +1,10 @@
-import { getListening } from '@/features/off-the-clock';
+import { getListening, LISTENING_CACHE_S } from '@/features/off-the-clock';
 
-// The CDN keeps each answer for 30 s, so Spotify sees about two calls a minute however many
-// people have the page open.
+// The CDN keeps each answer as long as the server does, so Spotify sees about two calls a minute
+// however many people have the page open.
 export const GET = async () =>
   Response.json(await getListening(), {
-    headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=30' },
+    headers: {
+      'Cache-Control': `public, s-maxage=${LISTENING_CACHE_S}, stale-while-revalidate=${LISTENING_CACHE_S}`,
+    },
   });

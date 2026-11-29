@@ -1,2 +1,2 @@
 export { default as OffTheClock } from './OffTheClock';
-export { getListening, type Listening } from './spotify';
+export { getListening, LISTENING_CACHE_S, type Listening } from './spotify';

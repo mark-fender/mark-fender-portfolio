@@ -141,6 +141,15 @@ const Board = ({ locale, copy, shown }: Props) => {
     refocus.current = true;
     action();
   };
+  const control = (className: string, action: () => void, label: string) => (
+    <button
+      type='button'
+      aria-disabled={!playable || undefined}
+      className={className}
+      onClick={press(action)}>
+      {label}
+    </button>
+  );
   useEffect(() => {
     if (!refocus.current) return;
     refocus.current = false;
@@ -345,42 +354,20 @@ const Board = ({ locale, copy, shown }: Props) => {
         animate={enter}
         variants={delayed(variants.fromLeft, 0.58)}
         className={cn(left, 'flex flex-wrap gap-2.5')}>
-        {s.helped && (
-          <button
-            type='button'
-            aria-disabled={!playable || undefined}
-            className={primaryButton}
-            onClick={press(() => load(s.level))}>
-            {copy.tryAgain}
-          </button>
-        )}
-        {s.solved && (
-          <button
-            type='button'
-            aria-disabled={!playable || undefined}
-            className={s.helped ? ghostButton : primaryButton}
-            onClick={press(() => load(last ? 0 : s.level + 1))}>
-            {last ? copy.playAgain : copy.nextLevel}
-          </button>
-        )}
-        {!s.helped && (
-          <button
-            type='button'
-            aria-disabled={!playable || undefined}
-            className={ghostButton}
-            onClick={press(() => load(s.level))}>
-            {copy.reset}
-          </button>
-        )}
-        {!s.solved && (
-          <button
-            type='button'
-            aria-disabled={!playable || undefined}
-            className={cn(ghostButton, 'text-muted-foreground')}
-            onClick={press(() => dispatch({ type: 'solve' }))}>
-            {copy.showSolution}
-          </button>
-        )}
+        {s.helped && control(primaryButton, () => load(s.level), copy.tryAgain)}
+        {s.solved &&
+          control(
+            s.helped ? ghostButton : primaryButton,
+            () => load(last ? 0 : s.level + 1),
+            last ? copy.playAgain : copy.nextLevel,
+          )}
+        {!s.helped && control(ghostButton, () => load(s.level), copy.reset)}
+        {!s.solved &&
+          control(
+            cn(ghostButton, 'text-muted-foreground'),
+            () => dispatch({ type: 'solve' }),
+            copy.showSolution,
+          )}
       </motion.div>
     </>
   );

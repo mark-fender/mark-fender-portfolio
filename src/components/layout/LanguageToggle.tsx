@@ -2,7 +2,8 @@
 import { useRouter } from 'next/navigation';
 import { useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { LOCALE_COOKIE, localePath, otherLocale, type Locale } from '@/lib/i18n';
-import { lightStyle } from '@/lib/utils';
+import { cn, lightStyle, withViewTransition } from '@/lib/utils';
+import { glassIcon } from './glassIcon';
 
 const COOKIE_MAX_AGE_S = 60 * 60 * 24 * 365;
 // Release the view transition if navigation stalls.
@@ -81,9 +82,7 @@ const LanguageToggle = ({ locale, label }: Props) => {
         router.push(href, { scroll: false });
         setTimeout(resolve, SWITCH_TIMEOUT_MS);
       });
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
-      return void go();
-    document.startViewTransition(go);
+    withViewTransition(go);
   };
 
   const prefetch = () => router.prefetch(href);
@@ -97,7 +96,7 @@ const LanguageToggle = ({ locale, label }: Props) => {
       onPointerEnter={prefetch}
       onFocus={prefetch}
       style={lightStyle('language-toggle')}
-      className='glass relative inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-card/60 font-mono text-label font-medium text-foreground'>
+      className={cn(glassIcon, 'font-mono text-label font-medium')}>
       <span className='language-icon'>{locale.toUpperCase()}</span>
       <span className='sr-only'>, {label}</span>
     </a>

@@ -5,11 +5,12 @@ import { projects } from '../src/content/projects';
 import { site, socials } from '../src/content/site';
 import { skillGroups } from '../src/content/skills';
 import { ui } from '../src/content/ui';
+import { localePath, locales } from '../src/lib/i18n';
 import { expect, test } from './fixtures';
 
-for (const locale of ['en', 'sk'] as const) {
+for (const locale of locales) {
   const copy = ui[locale];
-  const path = locale === 'en' ? '/' : '/sk';
+  const path = localePath(locale);
 
   test(`${locale}: hero, projects, skills, socials, and footer render the published content`, async ({
     page,

@@ -1,6 +1,5 @@
 import type { MetadataRoute } from 'next';
-
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.markfender.dev/';
+import { absoluteUrl } from './siteUrl';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -8,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
     },
-    sitemap: new URL('/sitemap.xml', BASE_URL).href,
+    sitemap: absoluteUrl('/sitemap.xml'),
   };
 }

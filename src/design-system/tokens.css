@@ -107,7 +107,6 @@
 
 /* ---------- Tailwind theme mapping ---------- */
 @theme inline {
-  /* colours → bg-background, text-muted-foreground, border-border, ring-ring, ... */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -214,7 +213,6 @@
   --animate-rise: rise var(--transition-duration-enter) var(--ease-out-strong) both;
   --animate-develop: develop 1.5s var(--ease-out-strong) backwards; /* backwards: the resting filter stays the element's own */
 
-  /* Keep headline words inline and visible so the full headline remains one LCP candidate. */
   @keyframes lift {
     from {
       transform: translateY(0.3em);

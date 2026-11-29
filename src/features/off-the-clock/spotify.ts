@@ -54,9 +54,9 @@ const toListening = (track: Track, playing: boolean): Listening => ({
   playing,
 });
 
-// Spotify is asked at most once per RESULT_MS per server instance, however the route is hit:
+// Spotify is asked at most once per LISTENING_CACHE_S per server instance, however the route is hit:
 // the CDN cache alone can be bypassed (an Authorization header or a new query string skips it).
-const RESULT_MS = 30_000;
+export const LISTENING_CACHE_S = 30;
 let result: { until: number; value: Promise<Listening | null> } | null = null;
 let blockedUntil = 0; // set from Retry-After when Spotify answers 429
 
@@ -97,7 +97,7 @@ const fetchListening = async (): Promise<Listening | null> => {
 /** The track playing now, else the last one played. Null when Spotify isn't set up or fails. */
 export const getListening = (): Promise<Listening | null> => {
   if (result && Date.now() < Math.max(result.until, blockedUntil)) return result.value;
-  result = { until: Date.now() + RESULT_MS, value: fetchListening() };
+  result = { until: Date.now() + LISTENING_CACHE_S * 1000, value: fetchListening() };
   return result.value;
 };
 

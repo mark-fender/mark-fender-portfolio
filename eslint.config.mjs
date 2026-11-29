@@ -24,7 +24,7 @@ export default defineConfig([
       eqeqeq: ['error', 'always'],
     },
   },
-  // Dependency rules (plan v4 §3.3): app → features → components → design-system/hooks/lib; content → nothing.
+  // Dependency rules: app → features → components → design-system/hooks/lib; content → nothing.
   // A later block replaces an earlier one for the same rule, so each lists everything it bans.
   {
     files: ['src/**/*.{ts,tsx}'],

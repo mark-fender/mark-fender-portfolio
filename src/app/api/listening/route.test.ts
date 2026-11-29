@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { getListening } = vi.hoisted(() => ({ getListening: vi.fn() }));
-vi.mock('@/features/off-the-clock', () => ({ getListening }));
+vi.mock('@/features/off-the-clock', () => ({ getListening, LISTENING_CACHE_S: 30 }));
 
 import { GET } from './route';
 

@@ -5,7 +5,7 @@ import { headers } from 'next/headers';
 import { Resend } from 'resend';
 import ContactFormEmail, { contactFormText } from '../email/ContactFormEmail';
 import { ui } from '@/content/ui';
-import { defaultLocale, isLocale } from '@/lib/i18n';
+import { toLocale } from '@/lib/i18n';
 import { isRateLimited, releaseHit } from '@/lib/rateLimit';
 import {
   EMAIL_MAX_LENGTH,
@@ -23,8 +23,7 @@ const REQUEST_LIMIT = 20;
 
 export const sendEmail = async (formData: FormData): Promise<Result> => {
   if (formData.get('website')) return { error: null };
-  const locale = formData.get('locale');
-  const errors = ui[isLocale(locale) ? locale : defaultLocale].contact.errors;
+  const errors = ui[toLocale(formData.get('locale'))].contact.errors;
   const h = await headers();
   // Vercel sets x-real-ip / x-forwarded-for itself, so clients can't spoof them there.
   const ip = h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';

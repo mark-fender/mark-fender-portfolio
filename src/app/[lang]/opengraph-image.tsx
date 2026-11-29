@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { LOGO_PATH, LOGO_VIEWBOX } from '@/components/Logo';
 import { site } from '@/content/site';
 import { CONTOUR_PATHS, FIELD_VIEWBOX } from '@/features/hero';
-import { defaultLocale, isLocale, locales } from '@/lib/i18n';
+import { locales, toLocale } from '@/lib/i18n';
 
 export const alt = `${site.name}: ${site.role}`;
 export const size = { width: 1200, height: 630 };
@@ -22,8 +22,7 @@ const LOGO_W = 76;
 const RINGS = CONTOUR_PATHS.filter((_, i) => i % 2 === 1);
 
 export default async function OpengraphImage({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang } = await params;
-  const locale = isLocale(lang) ? lang : defaultLocale;
+  const locale = toLocale((await params).lang);
   return new ImageResponse(
     <div
       style={{

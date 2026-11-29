@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import HoverUnderline from '@/components/HoverUnderline';
-import NewTabCue from '@/components/NewTabCue';
+import ExternalLink from '@/components/ExternalLink';
 import useNearViewport from '@/hooks/useNearViewport';
 import type { Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -64,17 +64,16 @@ const NowPlaying = ({ fallback, lastPlayedLabel, locale, newTabLabel }: Props) =
       <Equaliser playing={track?.playing ?? true} />
       {track ? (
         <span className='flex min-w-0 flex-wrap items-baseline gap-x-2'>
-          <a
+          <ExternalLink
             href={track.url}
-            target='_blank'
-            rel='noopener noreferrer'
+            locale={locale}
+            newTab={newTabLabel}
             className='group inline-flex min-w-0 flex-col gap-0.5'>
             <span>
               {track.title} · {track.artist}
             </span>
-            <NewTabCue locale={locale} text={newTabLabel} />
             <HoverUnderline />
-          </a>
+          </ExternalLink>
           {!track.playing && (
             <span lang={locale} className='font-mono text-caption text-muted-foreground'>
               {lastPlayedLabel}

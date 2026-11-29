@@ -2,7 +2,6 @@ export type SendStatus = 'idle' | 'sending' | 'sent';
 export type SendEvent =
   { type: 'submit' } | { type: 'success' } | { type: 'failure' } | { type: 'edit' };
 
-// The button ignores presses while a message is on its way or has just gone out.
 export const isBusy = (status: SendStatus) => status === 'sending' || status === 'sent';
 
 export const sendReducer = (status: SendStatus, event: SendEvent): SendStatus => {
@@ -15,7 +14,6 @@ export const sendReducer = (status: SendStatus, event: SendEvent): SendStatus =>
       // The error text lives in the form; the button is simply ready again.
       return status === 'sending' ? 'idle' : status;
     case 'edit':
-      // Typing after a send readies the button for the next message.
       return status === 'sent' ? 'idle' : status;
   }
 };

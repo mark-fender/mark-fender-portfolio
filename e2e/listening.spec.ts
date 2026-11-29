@@ -1,5 +1,6 @@
-import { listening } from '../src/content/now';
+import { listening, nowItems } from '../src/content/now';
 import { ui } from '../src/content/ui';
+import { localePath, locales } from '../src/lib/i18n';
 import { expect, test } from './fixtures';
 
 const current = {
@@ -9,9 +10,9 @@ const current = {
   playing: true,
 };
 
-for (const locale of ['en', 'sk'] as const) {
-  const path = locale === 'en' ? '/' : '/sk';
-  const label = locale === 'en' ? 'Listening' : 'Počúvam';
+for (const locale of locales) {
+  const path = localePath(locale);
+  const label = nowItems.find((item) => item.id === 'listening')!.label[locale];
   test(`${locale}: the written listening value remains available when Spotify returns nothing`, async ({
     page,
   }) => {

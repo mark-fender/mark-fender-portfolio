@@ -7,7 +7,6 @@ export const site = {
   city: 'Košice',
   country: 'SK',
   timeZone: 'Europe/Bratislava',
-  availability: { en: 'Available', sk: 'K dispozícii' },
   headline: {
     en: 'Making complex software feel simple.',
     sk: 'Tvorím zložitý softvér, ktorý sa jednoducho používa.',

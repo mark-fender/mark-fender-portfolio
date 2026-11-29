@@ -55,25 +55,20 @@ const Hero = ({ locale }: { locale: Locale }) => {
         </div>
         <div className='relative z-10 flex flex-col gap-10 min-[920px]:flex-row min-[920px]:items-center min-[920px]:gap-16'>
           <div className='flex min-w-0 flex-col gap-7 min-[920px]:flex-[999_1_520px]'>
-            {/* <span
-              className={`${RISE} inline-flex items-center gap-2.5 self-start rounded-full border border-border bg-card px-3 py-1.75 font-mono text-caption text-muted-foreground`}>
-              <NowDot />
-              {site.availability[locale]}
-            </span> */}
             <Headline text={site.headline[locale]} />
             <p className={`${RISE} max-w-155 text-lead text-muted-foreground`} style={at(INTRO_S)}>
               {site.intro[locale]}
             </p>
             <div className='flex flex-wrap items-center gap-2.5'>
-              <Button asChild size='cta' className={`${RISE} px-5.5`} style={at(ACTIONS_S)}>
+              <Button asChild className={`${RISE} px-5.5`} style={at(ACTIONS_S)}>
                 <a href='#projects'>{copy.viewProjects}</a>
               </Button>
               <Button
                 asChild
-                size='cta'
+
                 variant='outline'
                 style={at(ACTIONS_S + ACTION_STAGGER_S)}
-                className='animate-rise border-input bg-transparent px-5.5 text-foreground hover:border-muted-foreground hover:bg-transparent hover:text-foreground motion-reduce:animate-none'>
+                className={`${RISE} border-input bg-transparent px-5.5 text-foreground hover:border-muted-foreground hover:bg-transparent hover:text-foreground`}>
                 <a href='#contact'>{copy.contactMe}</a>
               </Button>
             </div>

@@ -1,11 +1,11 @@
 import * as m from 'motion/react-client';
 import Image from 'next/image';
 import RevealHeading from '@/components/motion/RevealHeading';
-import NewTabCue from '@/components/NewTabCue';
+import ExternalLink from '@/components/ExternalLink';
 import Section from '@/components/section/Section';
 import HoverUnderline from '@/components/HoverUnderline';
 import SurfaceCard from '@/components/SurfaceCard';
-import { sectionHeader } from '@/content/nav';
+import { sectionLabel } from '@/content/nav';
 import { listening, nowItems, nowUpdated, photos } from '@/content/now';
 import { ui } from '@/content/ui';
 import { delayed, duration, ease, inView, variants } from '@/design-system/motion';
@@ -64,12 +64,11 @@ const photoIn = (i: number) => {
 };
 
 const OffTheClock = ({ locale }: { locale: Locale }) => {
-  const header = sectionHeader('off-the-clock', locale);
   const copy = ui[locale].offTheClock;
   return (
     <Section id='off-the-clock'>
       <div className='mb-3.5 flex flex-col gap-3.5 min-[920px]:mb-10 min-[920px]:gap-5'>
-        <RevealHeading className='text-section' text={header.label} />
+        <RevealHeading className='text-section' text={sectionLabel('off-the-clock', locale)} />
         <m.p
           initial='hidden'
           whileInView='show'
@@ -115,15 +114,14 @@ const OffTheClock = ({ locale }: { locale: Locale }) => {
                         lastPlayedLabel={listening.lastPlayed[locale]}
                       />
                     ) : href ? (
-                      <a
+                      <ExternalLink
                         href={href}
-                        target='_blank'
-                        rel='noopener noreferrer'
+                        locale={locale}
+                        newTab={ui[locale].newTab}
                         className='group inline-flex min-w-0 flex-col gap-0.5'>
                         <span>{value[locale]}</span>
-                        <NewTabCue locale={locale} text={ui[locale].newTab} />
                         <HoverUnderline />
-                      </a>
+                      </ExternalLink>
                     ) : (
                       value[locale]
                     )}

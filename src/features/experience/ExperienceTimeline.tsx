@@ -8,8 +8,8 @@ import {
   type Variants,
 } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Tabs } from 'radix-ui';
 import NowDot from '@/components/NowDot';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { duration, ease, inView as inViewOptions, spring } from '@/design-system/motion';
 import { cn, lightStyle } from '@/lib/utils';
 
@@ -117,17 +117,17 @@ const ExperienceTimeline = ({ label, roles, panels }: Props) => {
   const flex = (r: TimelineRole) => `${r.months} 1 44px`;
 
   return (
-    <Tabs value={value} onValueChange={select}>
+    <Tabs.Root value={value} onValueChange={select}>
       <div ref={root}>
         {/* Radix focuses clicked tabs; track input so only keyboard selection shows a ring. */}
-        <TabsList
+        <Tabs.List
           aria-label={label}
           data-input='keyboard'
           onPointerDown={(e) => (e.currentTarget.dataset.input = 'pointer')}
           onKeyDown={(e) => (e.currentTarget.dataset.input = 'keyboard')}
           className='group/tabs flex items-stretch gap-1.5'>
           {roles.map((role, i) => (
-            <TabsTrigger key={role.company} value={role.company} asChild>
+            <Tabs.Trigger key={role.company} value={role.company} asChild>
               <motion.button
                 custom={reach(starts?.[i] ?? 0)}
                 variants={tile}
@@ -151,9 +151,9 @@ const ExperienceTimeline = ({ label, roles, panels }: Props) => {
                   {role.year} {role.company}, {role.range}
                 </span>
               </motion.button>
-            </TabsTrigger>
+            </Tabs.Trigger>
           ))}
-        </TabsList>
+        </Tabs.List>
 
         <div aria-hidden className='relative mt-3.5 flex h-2 gap-1.5'>
           <motion.span
@@ -211,7 +211,7 @@ const ExperienceTimeline = ({ label, roles, panels }: Props) => {
         <motion.div style={{ height, padding: CLIP_PAD_PX }} className='overflow-hidden'>
           <div ref={inner}>
             {roles.map((role, i) => (
-              <TabsContent
+              <Tabs.Content
                 key={role.company}
                 value={role.company}
                 forceMount
@@ -224,12 +224,12 @@ const ExperienceTimeline = ({ label, roles, panels }: Props) => {
                   className='flex flex-wrap gap-x-14 gap-y-6'>
                   {panels[i]}
                 </motion.div>
-              </TabsContent>
+              </Tabs.Content>
             ))}
           </div>
         </motion.div>
       </div>
-    </Tabs>
+    </Tabs.Root>
   );
 };
 
