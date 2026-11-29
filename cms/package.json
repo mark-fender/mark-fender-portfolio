@@ -23,7 +23,7 @@
     "pg": "^8.23.1",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
-    "react-router-dom": "^6.30.3",
+    "react-router-dom": "^7.18.0",
     "styled-components": "^6.0.0"
   },
   "devDependencies": {
@@ -41,5 +41,14 @@
   "strapi": {
     "uuid": "12c2b06f-36bc-484c-a9cf-d71f44291c57",
     "installId": "d65be49b3d824bc7140156408a4ed1a3bb4bc578da5e56638c837c4d02977fbf"
+  },
+  "overrides": {
+    "react-router-dom": "$react-router-dom",
+    "react-router": "^7.18.0",
+    "koa-body": {
+      "zod": "^4.6.7"
+    },
+    "@hono/node-server": "^2.1.3",
+    "glob": "^14.0.2"
   }
 }
