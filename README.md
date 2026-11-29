@@ -30,11 +30,14 @@ Live at [markfender.dev](https://www.markfender.dev/), in English and Slovak (`/
 
 The site reads Strapi when it builds. Publishing in Strapi calls a webhook
 (`POST /api/revalidate`), which marks the cached content stale, so an edit shows from the second
-visit after it, without a redeploy.
+visit after it, without a redeploy. Setting up the webhook is in
+[`cms/README.md`](cms/README.md#publishing).
 
 Everything read from Strapi is validated, and a mistake fails the build with a message naming it:
 a skill without an icon, a country that isn't on the globe, roles that overlap, a missing Slovak
-translation. The full list is in [`cms/README.md`](cms/README.md#content-rules).
+translation, a leftover `[placeholder]`. The full list is in
+[`cms/README.md`](cms/README.md#content-rules). After a publish the rebuild runs in the background,
+so a mistake there keeps the last good page live and shows only in Vercel's logs.
 
 ## Getting started
 
@@ -106,7 +109,7 @@ enforces it. Content may import types from a feature, nothing else from one.
 ## Updating content
 
 1. Edit and publish in the Strapi admin panel. The site picks it up through the webhook.
-2. Before a production deploy, refresh the snapshot and check for leftover placeholders:
-   `npm run cms:snapshot && CONTENT_STRICT=1 npm test`.
+2. Before a production deploy, check the copy in code for leftover placeholders:
+   `CONTENT_STRICT=1 npm test`. The CMS content is checked every time it is read.
 
 Interface copy, navigation and photos change in code, like any other change.

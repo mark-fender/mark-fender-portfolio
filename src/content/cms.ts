@@ -60,8 +60,17 @@ export const fail = (what: string, problems: readonly string[]) => {
     throw new Error(`The CMS ${what} breaks the content rules:\n- ${problems.join('\n- ')}`);
 };
 
+// "[Book title]": text still waiting to be written. A publish goes live without a deploy, so the
+// check runs on every read rather than in a test.
+export const hasPlaceholder = (value: string) => /\[[^\]]*\]/.test(value);
+const filledIn = (value: string) => !hasPlaceholder(value);
+const PLACEHOLDER = 'still has a [placeholder] in it';
+
 // Text that must say something: an empty translation fails the build.
-export const text = z.string().trim().min(1);
+export const text = z.string().trim().min(1).refine(filledIn, PLACEHOLDER);
+
+// Text that may be left empty, like a project's client.
+export const optionalText = z.string().trim().refine(filledIn, PLACEHOLDER).nullable();
 
 // Every Strapi document has an id shared by its translations.
 export const entry = z.object({ documentId: text });

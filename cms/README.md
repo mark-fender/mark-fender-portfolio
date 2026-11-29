@@ -46,6 +46,27 @@ The CMS holds text only. Images are static files in the site's `public/assets`: 
 and the Off the clock photos with their alt text and captions in `src/content/photos.ts`. Render's
 disk is wiped on every deploy, so nothing should be uploaded to the Media Library.
 
+## Publishing
+
+The site picks up a publish through a webhook. Create it once, in Settings → Webhooks:
+
+- **URL:** `https://www.markfender.dev/api/revalidate`
+- **Header:** `x-revalidate-secret`, set to the site's `REVALIDATE_SECRET`. Generate it with
+  `openssl rand -hex 32` and put the same value in Vercel.
+- **Events:** Entry Publish, Unpublish and Delete. Leave Create and Update off, since they fire on
+  every draft save.
+
+Save it and press **Trigger** to test it. A 200 means it works. A 401 means the secrets differ, and
+a 503 means Vercel has no `REVALIDATE_SECRET`.
+
+A publish marks the cached content stale. The next visit still gets the old page and rebuilds it in
+the background, so the edit shows from the visit after.
+
+If that rebuild breaks a content rule (below), the site keeps the last good version and the error
+only shows up in Vercel's logs. Strapi still says the entry is published. When an edit doesn't show
+up, run the site against the CMS locally (`STRAPI_URL` and `STRAPI_API_TOKEN` in `.env.local`, then
+`npm run dev`) and the error will name what to fix.
+
 ## Content rules
 
 The site validates everything it reads and fails the build on a mistake, naming the field:
@@ -55,3 +76,4 @@ The site validates everything it reads and fails the build on a mistake, naming 
 - Roles follow one another, and only the last one has no end date.
 - Exactly one project is featured. A project's link label must appear in its summary in both languages.
 - Every entry needs its Slovak localization.
+- No text may still hold a `[placeholder]`: anything in square brackets.

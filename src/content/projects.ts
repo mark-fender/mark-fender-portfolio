@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { z } from 'zod';
 import type { Localized } from '@/lib/i18n';
-import { entry, fail, fetchCollection, localized, shared, text } from './cms';
+import { entry, fail, fetchCollection, localized, optionalText, shared, text } from './cms';
 
 export type Project = {
   slug: string;
@@ -21,11 +21,11 @@ const schema = entry.extend({
   slug: text,
   title: text,
   domain: text,
-  client: z.string().trim().nullable(),
+  client: optionalText,
   summary: text,
   tags: z.array(text),
   featured: z.boolean().nullable(),
-  linkLabel: z.string().trim().nullable(),
+  linkLabel: optionalText,
   linkHref: z.url({ protocol: /^https$/ }).nullable(),
 });
 

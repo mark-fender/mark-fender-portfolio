@@ -15,7 +15,7 @@ const ExperienceSection = async ({ locale }: { locale: Locale }) => {
   const roles = await getRoles();
 
   const panels = roles.map((role) => (
-    <Fragment key={role.company}>
+    <Fragment key={role.id}>
       <div className='flex max-w-75 flex-[1_1_240px] flex-col gap-2'>
         <m.h3 variants={variants.item} className='text-feature'>
           {role.company}
@@ -62,6 +62,7 @@ const ExperienceSection = async ({ locale }: { locale: Locale }) => {
       <ExperienceTimeline
         label={copy.tabs}
         roles={roles.map((role) => ({
+          id: role.id,
           company: role.company,
           year: role.from.year,
           months: monthsIn(role.from, role.to),

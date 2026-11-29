@@ -6,8 +6,8 @@ import { entry, fail, fetchCollection, localized, shared, text } from './cms';
 export type YearMonth = { year: number; month: number }; // month 1-12
 
 export type Role = {
+  id: string;
   company: string;
-  // Job titles stay in English in every language, as on the contracts and CV.
   title: string;
   from: YearMonth;
   to: YearMonth | null; // null: the current role
@@ -56,13 +56,14 @@ export const getRoles = cache(async (): Promise<readonly Role[]> => {
   const entries = await fetchCollection('roles', schema, (r) => r.company);
   const problems: string[] = [];
   const roles = entries.map((role): Role => {
-    const { company, title, from, to, stack, points } = shared(role);
+    const { documentId, company, title, from, to, stack, points } = shared(role);
     for (const locale of locales)
       if (role[locale].points.length !== points.length)
         problems.push(
           `${company} has ${points.length} points in ${defaultLocale} and ${role[locale].points.length} in ${locale}.`,
         );
     return {
+      id: documentId,
       company,
       title,
       from,

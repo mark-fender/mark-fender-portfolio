@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import type { Locale, Localized } from '@/lib/i18n';
 import { describe, expect, it } from 'vitest';
+import { hasPlaceholder } from './cms';
 import { getRoles, roleProblems, type Role } from './experience';
 import { navLinks, sectionLabel, sections, spyIds } from './nav';
 import { formatUpdated, getNowCard } from './now';
@@ -15,6 +16,7 @@ import { ui } from './ui';
 
 const both = (text: string): Localized => ({ en: text, sk: text });
 const role = (company: string, from: [number, number], to: [number, number] | null): Role => ({
+  id: company,
   company,
   title: 'Engineer',
   from: { year: from[0], month: from[1] },
@@ -35,6 +37,7 @@ describe('experience', () => {
     ]);
     expect(roles.at(-1)!.to).toBeNull();
     expect(roles[0]).toEqual({
+      id: expect.any(String),
       company: 'Software AG',
       title: 'Software Engineer',
       from: { year: 2017, month: 9 },
@@ -258,7 +261,7 @@ describe('translations', () => {
 
 // Every string in a piece of content that still has a [placeholder] in it.
 const placeholders = (value: unknown): string[] => {
-  if (typeof value === 'string') return value.includes('[') ? [value] : [];
+  if (typeof value === 'string') return hasPlaceholder(value) ? [value] : [];
   if (value && typeof value === 'object') return Object.values(value).flatMap(placeholders);
   return [];
 };
@@ -272,17 +275,10 @@ describe('placeholders', () => {
   });
 });
 
-// Before a production deploy, refresh the snapshot and set CONTENT_STRICT=1: no [placeholder] may
-// ship. `npm run cms:snapshot && CONTENT_STRICT=1 npm test`
+// The CMS content is checked as it is read (`text` in cms.ts). The copy in code ships with a deploy,
+// so before one, set CONTENT_STRICT=1: no [placeholder] may ship. `CONTENT_STRICT=1 npm test`
 describe.runIf(process.env.CONTENT_STRICT)('strict', () => {
-  it('has no [placeholder] text left', async () => {
-    const content = await Promise.all([
-      getRoles(),
-      getProjects(),
-      getProfile(),
-      getSkillGroups(),
-      getNowCard(),
-    ]);
-    expect(placeholders({ content, sections, photos })).toEqual([]);
+  it('has no [placeholder] text left in code', () => {
+    expect(placeholders({ sections, photos })).toEqual([]);
   });
 });

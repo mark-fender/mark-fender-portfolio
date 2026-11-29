@@ -78,6 +78,26 @@ describe('content rules', () => {
     await expect(getVisited()).rejects.toThrow('SK is listed more than once.');
   });
 
+  it('tells two roles at the same company apart', async () => {
+    serve((c) => {
+      for (const locale of ['en', 'sk']) {
+        const [first, second] = rows(c.roles![locale]!);
+        second!.company = first!.company;
+      }
+    });
+    const roles = await getRoles();
+    expect(roles[0]!.company).toBe(roles[1]!.company);
+    expect(roles[0]!.id).not.toBe(roles[1]!.id);
+  });
+
+  it('refuses text with a [placeholder] still in it', async () => {
+    serve((c) => {
+      (rows(c.projects!.sk!)[0]!.summary as string) += ' [Add the client quote]';
+      rows(c.projects!.en!)[1]!.client = '[Client]';
+    });
+    await expect(getProjects()).rejects.toThrow('still has a [placeholder] in it');
+  });
+
   it('rejects a time zone that does not exist', async () => {
     serve((c) => {
       for (const locale of ['en', 'sk'])
