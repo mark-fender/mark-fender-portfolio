@@ -110,7 +110,7 @@ for (const locale of ['en', 'sk'] as const) {
       await name.fill('A reader');
       await form.getByLabel(copy.form.email, { exact: true }).fill('reader@example.com');
       await form.getByLabel(copy.form.message, { exact: true }).fill('A successful submission.');
-      // The honeypot returns success without sending mail, exercising the real action safely.
+
       await form.locator('[name=website]').evaluate((el: HTMLInputElement) => {
         el.value = 'https://bot.example';
       });

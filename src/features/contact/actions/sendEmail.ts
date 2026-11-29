@@ -22,7 +22,7 @@ type Result = { error: string | null; field?: ContactField };
 const REQUEST_LIMIT = 20;
 
 export const sendEmail = async (formData: FormData): Promise<Result> => {
-  if (formData.get('website')) return { error: null }; // honeypot: bots get a silent success
+  if (formData.get('website')) return { error: null };
   const locale = formData.get('locale');
   const errors = ui[isLocale(locale) ? locale : defaultLocale].contact.errors;
   const h = await headers();
