@@ -1,11 +1,7 @@
-import { roles } from '../src/content/experience';
 import { sections } from '../src/content/nav';
-import { listening, nowItems } from '../src/content/now';
-import { projects } from '../src/content/projects';
-import { site, socials } from '../src/content/site';
-import { skillGroups } from '../src/content/skills';
 import { ui } from '../src/content/ui';
 import { localePath, locales } from '../src/lib/i18n';
+import { loadContent } from './cms';
 import { expect, test } from './fixtures';
 
 for (const locale of locales) {
@@ -15,9 +11,10 @@ for (const locale of locales) {
   test(`${locale}: hero, projects, skills, socials, and footer render the published content`, async ({
     page,
   }) => {
+    const { profile, projects, skillGroups } = await loadContent();
     await page.goto(path);
     const hero = page.locator('#home');
-    await expect(hero.getByRole('heading', { level: 1 })).toHaveText(site.headline[locale]);
+    await expect(hero.getByRole('heading', { level: 1 })).toHaveText(profile.headline[locale]);
     await expect(hero.getByRole('img', { name: copy.hero.portrait, exact: true })).toBeVisible();
     await expect(
       hero.getByRole('link', { name: copy.hero.viewProjects, exact: true }),
@@ -61,7 +58,7 @@ for (const locale of locales) {
       const category = skills.getByRole('list', { name: group.name[locale], exact: true });
       await expect(category.getByRole('listitem')).toHaveText([...group.items]);
     }
-    for (const social of socials) {
+    for (const social of profile.socials) {
       const link = page.locator('#contact').getByRole('link', {
         name: `${social.label} (${copy.newTab})`,
         exact: true,
@@ -81,6 +78,7 @@ for (const locale of locales) {
     page,
     context,
   }) => {
+    const { nowItems } = await loadContent();
     await page.route('**/api/listening', (route) =>
       route.fulfill({
         json: {
@@ -100,7 +98,7 @@ for (const locale of locales) {
         exact: true,
       }),
     ).toBeVisible();
-    await expect(now.getByText(listening.lastPlayed[locale], { exact: true })).toHaveAttribute(
+    await expect(now.getByText(copy.offTheClock.lastPlayed, { exact: true })).toHaveAttribute(
       'lang',
       locale,
     );
@@ -204,6 +202,7 @@ for (const locale of locales) {
   test(`${locale}: experience tabs expose every role and support keyboard navigation`, async ({
     page,
   }) => {
+    const { roles } = await loadContent();
     await page.goto(path);
     const experience = page.locator('#experience');
     const tabs = experience.getByRole('tablist', { name: copy.experience.tabs, exact: true });

@@ -26,6 +26,8 @@ export default defineConfig({
       MY_EMAIL: '',
       RESEND_EMAIL_DOMAIN: '',
       SPOTIFY_REFRESH_TOKEN: '',
+      // Pages are built from the CMS snapshot in src/content/cms-fixture.json.
+      CMS_SOURCE: 'fixture',
     },
   },
 });

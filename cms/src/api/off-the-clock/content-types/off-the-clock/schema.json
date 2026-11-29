@@ -1,0 +1,49 @@
+{
+  "kind": "singleType",
+  "collectionName": "off_the_clocks",
+  "info": {
+    "singularName": "off-the-clock",
+    "pluralName": "off-the-clocks",
+    "displayName": "Off the clock",
+    "description": "The Now card and the photo strip."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": true
+    }
+  },
+  "attributes": {
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "now.item",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "updated": {
+      "type": "date",
+      "required": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "photos": {
+      "type": "component",
+      "repeatable": true,
+      "component": "now.photo",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    }
+  }
+}

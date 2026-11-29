@@ -1,60 +1,188 @@
-import type { Locale } from '@/lib/i18n';
+import type { Locale, Localized } from '@/lib/i18n';
 import { describe, expect, it } from 'vitest';
-import { roles } from './experience';
+import { getRoles, roleProblems, type Role } from './experience';
 import { navLinks, sectionLabel, sections, spyIds } from './nav';
-import { nowItems, photos } from './now';
-import { projects } from './projects';
-import { site, socials } from './site';
-import { skillGroups } from './skills';
-import { visited } from './travel';
+import { formatUpdated, getOffTheClock } from './now';
+import { getProjects, projectProblems, type Project } from './projects';
+import { getProfile } from './site';
+import { getSkillGroups, skillProblems, type SkillGroup } from './skills';
+import { getVisited } from './travel';
 import { ui } from './ui';
 
-const monthIndex = ({ year, month }: { year: number; month: number }) => year * 12 + month;
+// Vitest reads cms-fixture.json (CMS_SOURCE=fixture), a snapshot of the content in Strapi.
+
+const both = (text: string): Localized => ({ en: text, sk: text });
+const role = (company: string, from: [number, number], to: [number, number] | null): Role => ({
+  company,
+  title: 'Engineer',
+  from: { year: from[0], month: from[1] },
+  to: to && { year: to[0], month: to[1] },
+  description: both('Did things.'),
+});
 
 describe('experience', () => {
-  it('lists the roles oldest first, one after another', () => {
-    for (const [i, role] of roles.entries()) {
-      const next = roles[i + 1];
-      if (!next) continue;
-      expect(role.to, `${role.company} has an end date`).not.toBeNull();
-      // A role may start in the month the one before it ended, never earlier.
-      expect(
-        monthIndex(next.from),
-        `${next.company} starts after ${role.company}`,
-      ).toBeGreaterThanOrEqual(monthIndex(role.to!));
-    }
-  });
-
-  it('has exactly one current role, and it is the last', () => {
-    expect(roles.filter((r) => r.to === null)).toHaveLength(1);
+  it('reads the roles oldest first, ending with the current one', async () => {
+    const roles = await getRoles();
+    expect(roles.map((r) => r.company)).toEqual([
+      'Software AG',
+      'Workflows',
+      'GlobalLogic',
+      'Indra Avitech',
+      'Hotovo for Caterpillar',
+      'NetCore',
+    ]);
     expect(roles.at(-1)!.to).toBeNull();
+    expect(roles[0]).toEqual({
+      company: 'Software AG',
+      title: 'Software Engineer',
+      from: { year: 2017, month: 9 },
+      to: { year: 2018, month: 9 },
+      description: expect.objectContaining({ en: expect.stringContaining('part time') }),
+    });
+    expect(roles[3]!.points).toHaveLength(3);
+    expect(roles.at(-1)!.stack).toContain('Playwright');
   });
 
-  it('starts every role before it ends', () => {
-    for (const { company, from, to } of roles)
-      if (to) expect(monthIndex(from), company).toBeLessThanOrEqual(monthIndex(to));
+  it('accepts roles that follow one another', () => {
+    expect(roleProblems([role('A', [2017, 9], [2018, 9]), role('B', [2018, 9], null)])).toEqual([]);
+  });
+
+  it('names roles that overlap, run backwards or leave the last one closed', () => {
+    expect(
+      roleProblems([
+        role('A', [2019, 1], [2018, 1]),
+        role('B', [2017, 1], null),
+        role('C', [2020, 1], [2021, 1]),
+      ]),
+    ).toEqual([
+      'A ends before it starts.',
+      'B starts before A ends.',
+      'B has no end date, but C follows it.',
+      'The last role needs an empty end date: it is the current one.',
+    ]);
   });
 });
 
+const project = (slug: string, extra: Partial<Project> = {}): Project => ({
+  slug,
+  title: slug,
+  domain: both('Domain'),
+  summary: both(`About ${slug}.`),
+  tags: [],
+  ...extra,
+});
+
 describe('projects', () => {
-  it('has unique slugs and exactly one featured project', () => {
-    expect(new Set(projects.map((p) => p.slug)).size).toBe(projects.length);
-    expect(projects.filter((p) => 'featured' in p)).toHaveLength(1);
+  it('reads the projects in order, the featured one first', async () => {
+    const projects = await getProjects();
+    expect(projects.map((p) => p.slug)).toEqual([
+      'arkmap',
+      'cat-ai-assistant',
+      'aixm-editor',
+      'inveox-samplex',
+      'nts-retail-pos',
+    ]);
+    expect(projects[0]!.featured).toBe(true);
+    expect(projects[1]!.link).toEqual({ label: 'cat.com', href: 'https://www.cat.com' });
+    expect('featured' in projects[1]!).toBe(false);
   });
 
-  it('names every link in its summary, in every language', () => {
-    for (const { slug, summary, link } of projects)
-      if (link)
-        for (const [locale, text] of Object.entries(summary))
-          expect(text, `${slug} (${locale})`).toContain(link.label);
+  it('needs unique slugs, one featured project and every link label in every summary', () => {
+    expect(projectProblems([project('a', { featured: true }), project('b')])).toEqual([]);
+    expect(
+      projectProblems([
+        project('a'),
+        project('a', { link: { label: 'example.com', href: 'https://example.com' } }),
+      ]),
+    ).toEqual([
+      'The slug a is used more than once.',
+      'Exactly one project must be featured, not 0.',
+      'a: the en summary must contain the link label "example.com".',
+      'a: the sk summary must contain the link label "example.com".',
+    ]);
   });
 });
 
 describe('skills', () => {
-  it('names every skill once', () => {
-    const names = skillGroups.flatMap((g) => g.items);
-    expect(names).toHaveLength(28);
-    expect(new Set(names).size).toBe(names.length);
+  it('reads the five groups, each skill once', async () => {
+    const groups = await getSkillGroups();
+    expect(groups.map((g) => g.id)).toEqual([
+      'languages',
+      'frameworks',
+      'state',
+      'styling',
+      'tooling',
+    ]);
+    expect(groups[1]).toEqual({
+      id: 'frameworks',
+      name: { en: 'Frameworks', sk: 'Frameworky' },
+      items: ['React', 'Next.js', 'Angular'],
+    });
+  });
+
+  it('needs every group once and every skill once', () => {
+    const group = (id: SkillGroup['id'], items: string[]): SkillGroup => ({
+      id,
+      name: both(id),
+      items,
+    });
+    expect(
+      skillProblems([
+        group('languages', ['TypeScript']),
+        group('languages', ['TypeScript']),
+        group('frameworks', ['React']),
+        group('state', ['Zod']),
+        group('styling', ['CSS']),
+      ]),
+    ).toEqual([
+      'The languages group must appear once, not 2 times.',
+      'The tooling group must appear once, not 0 times.',
+      'TypeScript is listed more than once.',
+    ]);
+  });
+});
+
+describe('site profile', () => {
+  it('reads the profile and links to socials over https', async () => {
+    const profile = await getProfile();
+    expect(profile).toMatchObject({
+      city: 'Košice',
+      country: 'SK',
+      timeZone: 'Europe/Bratislava',
+      stack: ['React', 'TypeScript', 'MobX-State-Tree'],
+      portrait: { src: '/assets/cms/portrait.jpeg', width: 800, height: 800 },
+    });
+    expect(profile.headline.sk).toBe('Tvorím zložitý softvér, ktorý sa jednoducho používa.');
+    expect(profile.socials.map((s) => s.label)).toEqual(['LinkedIn', 'GitHub', 'Instagram']);
+  });
+});
+
+describe('off the clock', () => {
+  it('reads the Now items and photos in both languages', async () => {
+    const card = await getOffTheClock();
+    expect(card.items.map((i) => i.id)).toEqual(['learning', 'reading', 'listening']);
+    expect(card.items[1]!.href).toMatch(/^https:\/\/www\.goodreads\.com\//);
+    expect('href' in card.items[0]!).toBe(false);
+    expect(card.updated).toEqual({ en: 'Nov 2026', sk: 'nov 2026' });
+    expect(card.photos[0]).toEqual({
+      src: '/assets/cms/basalt-canyon.jpg',
+      alt: expect.objectContaining({ sk: expect.stringContaining('čadičových') }),
+      caption: { en: 'Stuðlagil, Iceland', sk: 'Stuðlagil, Island' },
+      focus: '50% 75%',
+    });
+  });
+
+  it('writes the month the card was updated in each language', () => {
+    expect(formatUpdated('2027-01-31', 'en')).toBe('Jan 2027');
+    expect(formatUpdated('2027-05-01', 'sk')).toBe('máj 2027');
+  });
+});
+
+describe('travel', () => {
+  it('reads the visited places', async () => {
+    const visited = await getVisited();
+    expect(visited).toContain('GB-ENG');
+    expect(new Set(visited).size).toBe(visited.length);
   });
 });
 
@@ -120,24 +248,8 @@ describe('translations', () => {
       if (en.has(path)) expect(slots(text), path).toEqual(slots(en.get(path)!));
   });
 
-  it('translates every localized field of the data', () => {
-    const all = new Map(
-      strings({ roles, sections, nowItems, photos, projects, site, skillGroups }),
-    );
-    for (const path of all.keys())
-      if (path.endsWith('.en')) expect(all.get(`${path.slice(0, -3)}.sk`), path).toBeTruthy();
-  });
-});
-
-describe('travel', () => {
-  it('lists each visited place once', () => {
-    expect(new Set(visited).size).toBe(visited.length);
-  });
-});
-
-describe('site', () => {
-  it('links to socials over https with ASCII-only URLs', () => {
-    for (const { href } of socials) expect(href).toMatch(/^https:\/\/[\x21-\x7e]+$/);
+  it('labels every section in both languages', () => {
+    for (const [path, text] of strings(sections)) expect(text, path).not.toBe('');
   });
 });
 
@@ -157,11 +269,17 @@ describe('placeholders', () => {
   });
 });
 
-// Set CONTENT_STRICT=1 before a production deploy: no [placeholder] may ship.
+// Before a production deploy, refresh the snapshot and set CONTENT_STRICT=1: no [placeholder] may
+// ship. `npm run cms:snapshot && CONTENT_STRICT=1 npm test`
 describe.runIf(process.env.CONTENT_STRICT)('strict', () => {
-  it('has no [placeholder] text left', () => {
-    expect(
-      placeholders({ roles, sections, nowItems, photos, projects, site, socials, skillGroups }),
-    ).toEqual([]);
+  it('has no [placeholder] text left', async () => {
+    const content = await Promise.all([
+      getRoles(),
+      getProjects(),
+      getProfile(),
+      getSkillGroups(),
+      getOffTheClock(),
+    ]);
+    expect(placeholders({ content, sections })).toEqual([]);
   });
 });

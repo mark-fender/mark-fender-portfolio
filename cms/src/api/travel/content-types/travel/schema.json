@@ -1,0 +1,20 @@
+{
+  "kind": "singleType",
+  "collectionName": "travels",
+  "info": {
+    "singularName": "travel",
+    "pluralName": "travels",
+    "displayName": "Travel",
+    "description": "Visited places on the globe, as map codes (GB-ENG for England)."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "visited": {
+      "type": "json",
+      "required": true
+    }
+  }
+}

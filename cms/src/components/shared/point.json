@@ -1,0 +1,14 @@
+{
+  "collectionName": "components_shared_points",
+  "info": {
+    "displayName": "Point",
+    "icon": "bulletList"
+  },
+  "attributes": {
+    "text": {
+      "type": "text",
+      "required": true
+    }
+  },
+  "options": {}
+}

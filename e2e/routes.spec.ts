@@ -1,13 +1,15 @@
-import { site, socials } from '../src/content/site';
+import { site } from '../src/content/site';
+import { loadContent } from './cms';
 import { expect, test } from './fixtures';
 
 for (const locale of ['en', 'sk'] as const) {
   test(`${locale}: search and share metadata identify the canonical language`, async ({ page }) => {
+    const { profile } = await loadContent();
     await page.goto(locale === 'en' ? '/' : '/sk');
     await expect(page).toHaveTitle(site.name);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
-      site.description[locale],
+      profile.description[locale],
     );
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(new URL(canonical!).pathname).toBe(locale === 'en' ? '/' : '/sk');
@@ -27,8 +29,8 @@ for (const locale of ['en', 'sk'] as const) {
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: site.name,
-      description: site.description[locale],
-      sameAs: socials.map(({ href }) => href),
+      description: profile.description[locale],
+      sameAs: profile.socials.map(({ href }) => href),
     });
   });
 }

@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { LOGO_PATH, LOGO_VIEWBOX } from '@/components/Logo';
-import { site } from '@/content/site';
+import { getProfile, site } from '@/content/site';
 import { CONTOUR_PATHS, FIELD_VIEWBOX } from '@/features/hero';
 import { locales, toLocale } from '@/lib/i18n';
 
@@ -23,6 +23,7 @@ const RINGS = CONTOUR_PATHS.filter((_, i) => i % 2 === 1);
 
 export default async function OpengraphImage({ params }: { params: Promise<{ lang: string }> }) {
   const locale = toLocale((await params).lang);
+  const profile = await getProfile();
   return new ImageResponse(
     <div
       style={{
@@ -53,9 +54,9 @@ export default async function OpengraphImage({ params }: { params: Promise<{ lan
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 28, maxWidth: 860 }}>
         <div style={{ fontSize: 76, lineHeight: 1.02, letterSpacing: '-0.04em' }}>
-          {site.headline[locale]}
+          {profile.headline[locale]}
         </div>
-        <div style={{ fontSize: 28, color: MUTED }}>{`${site.role}, ${site.city}`}</div>
+        <div style={{ fontSize: 28, color: MUTED }}>{`${site.role}, ${profile.city}`}</div>
       </div>
     </div>,
     size,

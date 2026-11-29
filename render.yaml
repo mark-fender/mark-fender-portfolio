@@ -1,0 +1,48 @@
+# Render Blueprint for the Strapi CMS in cms/. Free plan: it sleeps when idle and wakes on the
+# next request (about a minute); the site only calls it at build time and after a publish.
+# Secrets marked `sync: false` are entered once in the Render dashboard, never committed.
+services:
+  - type: web
+    name: markfender-cms
+    runtime: docker
+    plan: free
+    region: frankfurt
+    # Dockerfile path and build context default to ./Dockerfile and rootDir.
+    rootDir: cms
+    healthCheckPath: /_health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: IS_PROXIED
+        value: 'true'
+      - key: PUBLIC_URL
+        sync: false
+      - key: APP_KEYS
+        generateValue: true
+      - key: API_TOKEN_SALT
+        generateValue: true
+      - key: ADMIN_JWT_SECRET
+        generateValue: true
+      - key: TRANSFER_TOKEN_SALT
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: DATABASE_CLIENT
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: 'true'
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_PUBLIC_URL
+        sync: false

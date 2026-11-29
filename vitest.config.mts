@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
+    // Tests read the CMS snapshot, never a live Strapi.
+    env: { CMS_SOURCE: 'fixture' },
     restoreMocks: true,
     unstubEnvs: true,
     unstubGlobals: true,

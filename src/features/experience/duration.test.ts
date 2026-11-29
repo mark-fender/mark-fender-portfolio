@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { roles } from '@/content/experience';
+import { getRoles } from '@/content/experience';
 import { formatRange, formatTenure, monthsIn } from './duration';
 
 const now = new Date('2026-11-14T12:00:00Z');
@@ -50,8 +50,8 @@ describe('formatTenure', () => {
 });
 
 describe('formatRange', () => {
-  it('uses short months and plain words', () => {
-    expect(roles.map((r) => formatRange(r.from, r.to, 'en'))).toEqual([
+  it('uses short months and plain words', async () => {
+    expect((await getRoles()).map((r) => formatRange(r.from, r.to, 'en'))).toEqual([
       'Sep 2017 to Sep 2018',
       'Sep 2018 to Oct 2022',
       'Nov 2022 to Apr 2023',

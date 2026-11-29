@@ -6,3 +6,4 @@ test-results/
 coverage/
 .superpowers/
 src/features/travel/data/world.json
+cms/

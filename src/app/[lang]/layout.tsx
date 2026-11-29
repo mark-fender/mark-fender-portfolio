@@ -5,7 +5,7 @@ import Footer from '@/components/layout/Footer';
 import Header from '@/components/layout/Header';
 import Providers from '@/app/providers';
 import { navLinks, spyIds } from '@/content/nav';
-import { site, socials } from '@/content/site';
+import { getProfile, site, type Profile } from '@/content/site';
 import { ui } from '@/content/ui';
 import {
   defaultLocale,
@@ -46,7 +46,7 @@ const localeOf = async (params: Promise<{ lang: string }>) => toLocale((await pa
 export const generateMetadata = async ({ params }: LayoutProps<'/[lang]'>): Promise<Metadata> => {
   const locale = await localeOf(params);
   const url = absoluteUrl(localePath(locale));
-  const description = site.description[locale];
+  const description = (await getProfile()).description[locale];
   return {
     metadataBase: new URL(siteUrl),
     title: {
@@ -82,21 +82,26 @@ export const generateMetadata = async ({ params }: LayoutProps<'/[lang]'>): Prom
   };
 };
 
-const personJsonLd = (locale: Locale) =>
+const personJsonLd = (locale: Locale, profile: Profile) =>
   JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: site.name,
     url: siteUrl,
     jobTitle: site.role,
-    description: site.description[locale],
-    address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: site.country },
-    sameAs: socials.map((social) => social.href),
+    description: profile.description[locale],
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: profile.city,
+      addressCountry: profile.country,
+    },
+    sameAs: profile.socials.map((social) => social.href),
   }).replace(/</g, '\\u003c');
 
 const RootLayout = async ({ children, params }: LayoutProps<'/[lang]'>) => {
   const locale = await localeOf(params);
   const copy = ui[locale];
+  const profile = await getProfile();
   return (
     <html
       lang={locale}
@@ -127,15 +132,15 @@ const RootLayout = async ({ children, params }: LayoutProps<'/[lang]'>) => {
           <Footer
             name={site.name}
             wordmark={site.wordmark}
-            city={site.city}
-            timeZone={site.timeZone}
+            city={profile.city}
+            timeZone={profile.timeZone}
             locale={locale}
             backToTop={copy.footer.backToTop}
           />
         </Providers>
         <script
           type='application/ld+json'
-          dangerouslySetInnerHTML={{ __html: personJsonLd(locale) }}
+          dangerouslySetInnerHTML={{ __html: personJsonLd(locale, profile) }}
         />
         <Analytics />
         <SpeedInsights />

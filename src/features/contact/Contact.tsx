@@ -4,15 +4,16 @@ import RevealHeading from '@/components/motion/RevealHeading';
 import ExternalLink from '@/components/ExternalLink';
 import Section from '@/components/section/Section';
 import SurfaceCard from '@/components/SurfaceCard';
-import { socials } from '@/content/site';
+import { getProfile } from '@/content/site';
 import { ui } from '@/content/ui';
 import { delayed, inView, stagger, variants } from '@/design-system/motion';
 import type { Locale } from '@/lib/i18n';
 import ContactForm from './ContactForm';
 import { socialIcons } from './icons';
 
-const Contact = ({ locale }: { locale: Locale }) => {
+const Contact = async ({ locale }: { locale: Locale }) => {
   const copy = ui[locale].contact;
+  const { socials } = await getProfile();
   return (
     <Section id='contact'>
       <RevealHeading

@@ -1,0 +1,461 @@
+{
+  "site": {
+    "city": "Košice",
+    "country": "SK",
+    "timeZone": "Europe/Bratislava",
+    "headline": {
+      "en": "Making complex software feel simple.",
+      "sk": "Tvorím zložitý softvér, ktorý sa jednoducho používa."
+    },
+    "intro": {
+      "en": "I'm Marek, a software engineer who enjoys understanding how things work and finding ways to make them better. I care about the details that make software feel intuitive, and I believe good solutions don't need to be complicated.",
+      "sk": "Som Marek, softvérový inžinier, ktorého baví pochopiť, ako veci fungujú, a hľadať spôsoby, ako ich vylepšiť. Záleží mi na detailoch, vďaka ktorým pôsobí softvér intuitívne, a verím, že dobré riešenia nemusia byť zložité."
+    },
+    "description": {
+      "en": "Frontend engineer from Košice. I build React and TypeScript frontends for complex web apps, and now work on ArkMap, a network discovery and topology platform.",
+      "sk": "Frontendový inžinier z Košíc. Robím frontendy v Reacte a TypeScripte pre zložité webové aplikácie a teraz pracujem na ArkMap, platforme na objavovanie sietí a správu ich topológie."
+    },
+    "stack": [
+      "React",
+      "TypeScript",
+      "MobX-State-Tree"
+    ],
+    "xpYears": 9,
+    "portrait": "public/assets/cms/portrait.jpeg",
+    "socials": [
+      {
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/in/marek-lip%C4%8D%C3%A1k/"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/mark-fender"
+      },
+      {
+        "label": "Instagram",
+        "href": "https://www.instagram.com/marek_lipcak/"
+      }
+    ]
+  },
+  "roles": [
+    {
+      "company": "Software AG",
+      "title": "Software Engineer",
+      "from": "2017-09-01",
+      "to": "2018-09-01",
+      "description": {
+        "en": "I worked here part time while still at university, writing JUnit and Selenium tests, building internal tools and making the existing test suites faster and less flaky.",
+        "sk": "Pracoval som tu na čiastočný úväzok popri vysokej škole. Písal som testy v JUnite a Seleniu, robil interné nástroje a existujúce testy som zrýchlil a znížil počet ich náhodných zlyhaní."
+      },
+      "points": [],
+      "stack": null
+    },
+    {
+      "company": "Workflows",
+      "title": "Frontend Software Engineer",
+      "from": "2018-09-01",
+      "to": "2022-10-01",
+      "description": {
+        "en": "This was my first frontend job, and I stayed four years, mostly on Angular apps for the Austrian retailer NTS Retail. I started as a junior fixing things in existing projects and ended up setting up new ones from scratch, alongside refactoring and making a legacy codebase cleaner.",
+        "sk": "Bola to moja prvá frontendová práca a zostal som tam štyri roky, väčšinou na aplikáciách v Angulari pre rakúsku maloobchodnú firmu NTS Retail. Začínal som ako junior opravovaním vecí v existujúcich projektoch a nakoniec som zakladal nové od nuly. Popri tom som refaktoroval a upratoval legacy kód."
+      },
+      "points": [],
+      "stack": null
+    },
+    {
+      "company": "GlobalLogic",
+      "title": "Frontend Software Engineer",
+      "from": "2022-11-01",
+      "to": "2023-04-01",
+      "description": {
+        "en": "For six months I was the only frontend developer on Inveox SampleX. I set up the architecture, built login and user permissions, and connected the UI to the machine over WebSockets so it always shows the current processing state.",
+        "sk": "Pol roka som bol jediný frontendový vývojár na Inveox SampleX. Navrhol som architektúru, postavil prihlasovanie a používateľské oprávnenia a cez WebSockety som rozhranie prepojil s prístrojom, takže vždy ukazuje aktuálny stav spracovania."
+      },
+      "points": [],
+      "stack": null
+    },
+    {
+      "company": "Indra Avitech",
+      "title": "Frontend Software Engineer",
+      "from": "2023-05-01",
+      "to": "2025-07-01",
+      "description": {
+        "en": "I spent two years on aviation software, mostly the AIXM editor for digital NOTAMs. The data models are deeply nested, and most of my work was keeping one piece of data consistent across a form, a map and the final message.",
+        "sk": "Dva roky som robil na leteckom softvéri, hlavne na editore AIXM pre digitálne NOTAM. Dátové modely sú hlboko vnorené a väčšina mojej práce bola o tom, aby tie isté dáta sedeli vo formulári, na mape aj vo výslednej správe."
+      },
+      "points": [
+        {
+          "en": "Wrote the geometry conversion to GeoJSON, so an edit on the map shows up in the form and the other way round.",
+          "sk": "Napísal som prevod geometrie do GeoJSON, takže úprava na mape sa ukáže vo formulári a naopak."
+        },
+        {
+          "en": "Implemented the encoding that turns a large nested object into a short NOTAM that follows the format rules.",
+          "sk": "Implementoval som kódovanie, ktoré z veľkého vnoreného objektu urobí krátky NOTAM podľa pravidiel formátu."
+        },
+        {
+          "en": "Built forms that generate themselves from the data models, so a new model doesn't need a hand-written form.",
+          "sk": "Postavil som formuláre, ktoré sa samy generujú z dátových modelov, takže nový model nepotrebuje ručne písaný formulár."
+        }
+      ],
+      "stack": null
+    },
+    {
+      "company": "Hotovo for Caterpillar",
+      "title": "Frontend Software Engineer, Cat AI Assistant",
+      "from": "2025-07-01",
+      "to": "2026-03-01",
+      "description": {
+        "en": "I joined the Cat AI Assistant team as a contractor and worked on how answers show up on screen. The rest of my time went into refactoring older code and architecture discussions as the product grew.",
+        "sk": "Do tímu Cat AI Assistant som nastúpil ako kontraktor a pracoval som na tom, ako sa odpovede zobrazujú na obrazovke. Zvyšok času mi zabral refaktoring staršieho kódu a diskusie o architektúre, keď produkt rástol."
+      },
+      "points": [],
+      "stack": null
+    },
+    {
+      "company": "NetCore",
+      "title": "Frontend Software Engineer, ArkMap",
+      "from": "2026-03-01",
+      "to": null,
+      "description": {
+        "en": "I build product screens, the shared components under them, and the test setup that checks all of it against a real backend.",
+        "sk": "Robím obrazovky produktu, spoločné komponenty pod nimi a testovacie prostredie, ktoré to celé overuje proti skutočnému backendu."
+      },
+      "points": [
+        {
+          "en": "Rebuilt the jobs and tasks drawer so you can watch a discovery run live, with each task's state, how long it has been running and which devices it touched.",
+          "sk": "Prerobil som panel jobov a úloh, takže objavovanie siete sa dá sledovať naživo. Pri každej úlohe vidno jej stav, ako dlho beží a ktorých zariadení sa týkala."
+        },
+        {
+          "en": "Made the topology dashboard faster. It now runs on a lighter data model with cached thumbnails, limits how many graph requests go out at once, and drops responses that come back after the user has moved on.",
+          "sk": "Zrýchlil som dashboard topológie. Teraz beží na ľahšom dátovom modeli s náhľadmi z cache, obmedzuje počet súbežných požiadaviek na grafy a zahodí odpovede, ktoré prídu, až keď je používateľ už inde."
+        },
+        {
+          "en": "Wrote the filtering and selection layer that tables, lists and forms share, so a new screen gets saved filters and async option loading for free.",
+          "sk": "Napísal som vrstvu na filtrovanie a výber, ktorú zdieľajú tabuľky, zoznamy aj formuláre, takže nová obrazovka dostane uložené filtre a asynchrónne načítanie možností zadarmo."
+        },
+        {
+          "en": "Set up end-to-end testing with Playwright from scratch. The tests run in parallel against a real backend in Docker in every pipeline, and coverage is measured on the production build.",
+          "sk": "Od nuly som postavil end-to-end testy v Playwrighte. Bežia paralelne proti skutočnému backendu v Dockeri v každej pipeline a pokrytie sa meria na produkčnom builde."
+        }
+      ],
+      "stack": [
+        "React",
+        "TypeScript",
+        "MobX-State-Tree",
+        "MobX",
+        "Socket.IO",
+        "Chakra UI",
+        "React Hook Form",
+        "Zod",
+        "Playwright",
+        "Vitest",
+        "Testing Library",
+        "Vite",
+        "Docker",
+        "GitLab CI"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "slug": "arkmap",
+      "title": "ArkMap",
+      "domain": {
+        "en": "Networking",
+        "sk": "Siete"
+      },
+      "client": "NetCore",
+      "summary": {
+        "en": "ArkMap scans a network, finds the devices on it and maps how they connect. I work on the React frontend. Discovery jobs report progress while you watch and new devices turn up mid-scan, so the topology view has to keep up without freezing or showing stale data.",
+        "sk": "ArkMap preskenuje sieť, nájde v nej zariadenia a zmapuje, ako sú prepojené. Pracujem na jeho frontende v Reacte. Priebeh skenovania vidno naživo a nové zariadenia pribúdajú ešte počas neho, takže mapa topológie musí držať krok bez toho, aby zamŕzala alebo ukazovala staré dáta."
+      },
+      "tags": [
+        "React",
+        "TypeScript",
+        "MobX-State-Tree",
+        "Socket.IO",
+        "Chakra UI",
+        "Playwright"
+      ],
+      "featured": true,
+      "linkLabel": null,
+      "linkHref": null,
+      "order": 1
+    },
+    {
+      "slug": "cat-ai-assistant",
+      "title": "Cat AI Assistant",
+      "domain": {
+        "en": "Enterprise AI",
+        "sk": "Firemná AI"
+      },
+      "client": "Caterpillar",
+      "summary": {
+        "en": "Caterpillar's assistant lets equipment owners and technicians ask a question instead of digging through manuals and parts catalogs. I built what happens after you hit send. The answer streams in as the model writes it, can be read aloud and can include images. There's a public preview on cat.com.",
+        "sk": "Majitelia strojov a technici sa môžu asistenta od Caterpillaru opýtať namiesto toho, aby sa prehrabávali v návodoch a katalógoch dielov. Postavil som všetko, čo sa deje po odoslaní otázky. Odpoveď pribúda tak, ako ju model píše, dá sa prečítať nahlas a môže obsahovať obrázky. Verejnú ukážku nájdete na cat.com."
+      },
+      "tags": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Zustand",
+        "TanStack Query"
+      ],
+      "featured": false,
+      "linkLabel": "cat.com",
+      "linkHref": "https://www.cat.com",
+      "order": 2
+    },
+    {
+      "slug": "aixm-editor",
+      "title": "AIXM Editor & Digital NOTAM",
+      "domain": {
+        "en": "Aviation",
+        "sk": "Letectvo"
+      },
+      "client": "Indra Avitech",
+      "summary": {
+        "en": "A NOTAM is the notice pilots get when something changes at an airfield, like a closed runway or a crane near the approach, and this editor is where they're made. The aviation data behind each one is huge. I worked on forms that are generated from the data models and on squeezing the result into a few lines a pilot can read.",
+        "sk": "NOTAM je hlásenie, ktoré pilot dostane, keď sa na letisku niečo zmení, napríklad je zavretá dráha alebo pri priblížení stojí žeriav. V tomto editore tieto hlásenia vznikajú. Za každým stojí obrovské množstvo leteckých dát. Pracoval som na formulároch, ktoré sa generujú z dátových modelov, a na tom, aby sa výsledok zmestil do pár riadkov, ktoré pilot zvládne prečítať."
+      },
+      "tags": [
+        "React",
+        "TypeScript",
+        "Ant Design",
+        "React Hook Form",
+        "Zod"
+      ],
+      "featured": false,
+      "linkLabel": null,
+      "linkHref": null,
+      "order": 3
+    },
+    {
+      "slug": "inveox-samplex",
+      "title": "Inveox SampleX",
+      "domain": {
+        "en": "Medical devices",
+        "sk": "Zdravotnícke zariadenia"
+      },
+      "client": "Inveox",
+      "summary": {
+        "en": "SampleX is a lab machine that prepares tissue samples for cancer diagnostics, and I built its touchscreen interface. I was the only frontend developer, so I designed the architecture too. Staff sign in with a PIN, and the screen follows the machine's state as it runs.",
+        "sk": "SampleX je laboratórny prístroj, ktorý pripravuje vzorky tkaniva na diagnostiku rakoviny. Postavil som jeho dotykové rozhranie. Bol som jediný frontendový vývojár, takže som navrhol aj architektúru. Personál sa prihlasuje PIN kódom a obrazovka priebežne ukazuje, v akom stave prístroj práve je."
+      },
+      "tags": [
+        "React",
+        "TypeScript",
+        "Redux",
+        "WebSocket",
+        "Docker"
+      ],
+      "featured": false,
+      "linkLabel": null,
+      "linkHref": null,
+      "order": 4
+    },
+    {
+      "slug": "nts-retail-pos",
+      "title": "NTS Retail POS & Welcome Manager",
+      "domain": {
+        "en": "Retail",
+        "sk": "Maloobchod"
+      },
+      "client": "NTS Retail",
+      "summary": {
+        "en": "These are two Angular apps for store staff, and I worked on both. The POS handles checkout, payments, shifts and end-of-day totals. Welcome Manager runs the queue at the door. It assigns a consultant to each customer and tells them when it's their turn.",
+        "sk": "Pre personál predajní som v Angulari pracoval na dvoch aplikáciách. Pokladničný systém pokrýva predaj, platby, zmeny a dennú uzávierku. Welcome Manager spravuje poradovník pri vstupe, zákazníkovi pridelí konzultanta a dá mu vedieť, keď je na rade."
+      },
+      "tags": [
+        "Angular",
+        "TypeScript",
+        "RxJS",
+        "NgRx",
+        "WebSocket"
+      ],
+      "featured": false,
+      "linkLabel": null,
+      "linkHref": null,
+      "order": 5
+    }
+  ],
+  "skillGroups": [
+    {
+      "key": "languages",
+      "name": {
+        "en": "Languages",
+        "sk": "Jazyky"
+      },
+      "items": [
+        "TypeScript",
+        "JavaScript",
+        "HTML",
+        "CSS"
+      ],
+      "order": 1
+    },
+    {
+      "key": "frameworks",
+      "name": {
+        "en": "Frameworks",
+        "sk": "Frameworky"
+      },
+      "items": [
+        "React",
+        "Next.js",
+        "Angular"
+      ],
+      "order": 2
+    },
+    {
+      "key": "state",
+      "name": {
+        "en": "State & data",
+        "sk": "Stav a dáta"
+      },
+      "items": [
+        "MobX-State-Tree",
+        "TanStack Query",
+        "Zustand",
+        "Redux",
+        "RxJS",
+        "React Hook Form",
+        "Zod",
+        "REST",
+        "WebSocket"
+      ],
+      "order": 3
+    },
+    {
+      "key": "styling",
+      "name": {
+        "en": "Styling & motion",
+        "sk": "Štýly a animácie"
+      },
+      "items": [
+        "Tailwind CSS",
+        "Chakra UI",
+        "Styled Components",
+        "Framer Motion"
+      ],
+      "order": 4
+    },
+    {
+      "key": "tooling",
+      "name": {
+        "en": "Tooling & testing",
+        "sk": "Nástroje a testy"
+      },
+      "items": [
+        "Playwright",
+        "Vitest",
+        "Jest",
+        "Vite",
+        "Webpack",
+        "Git",
+        "Docker",
+        "GitLab CI"
+      ],
+      "order": 5
+    }
+  ],
+  "offTheClock": {
+    "items": [
+      {
+        "key": "learning",
+        "label": {
+          "en": "Learning",
+          "sk": "Učím sa"
+        },
+        "value": {
+          "en": "Backend development, Node.js and Go",
+          "sk": "Backendový vývoj, Node.js a Go"
+        },
+        "href": null
+      },
+      {
+        "key": "reading",
+        "label": {
+          "en": "Reading",
+          "sk": "Čítam"
+        },
+        "value": {
+          "en": "Seven and a Half Lessons About the Brain, Lisa Feldman Barrett",
+          "sk": "Seven and a Half Lessons About the Brain, Lisa Feldman Barrett"
+        },
+        "href": "https://www.goodreads.com/book/show/50535801-seven-and-a-half-lessons-about-the-brain"
+      },
+      {
+        "key": "listening",
+        "label": {
+          "en": "Listening",
+          "sk": "Počúvam"
+        },
+        "value": {
+          "en": "Portugal. The Man",
+          "sk": "Portugal. The Man"
+        },
+        "href": null
+      }
+    ],
+    "updated": "2026-11-01",
+    "photos": [
+      {
+        "image": "public/assets/cms/basalt-canyon.jpg",
+        "alt": {
+          "en": "A person standing on basalt columns beside a turquoise river in a narrow canyon",
+          "sk": "Človek stojaci na čadičových stĺpoch pri tyrkysovej rieke v úzkom kaňone"
+        },
+        "caption": {
+          "en": "Stuðlagil, Iceland",
+          "sk": "Stuðlagil, Island"
+        },
+        "focus": "50% 75%"
+      },
+      {
+        "image": "public/assets/cms/moss-canyon.jpg",
+        "alt": {
+          "en": "Moss-covered canyon walls with a thin waterfall falling from a cliff",
+          "sk": "Steny kaňonu porastené machom a tenký vodopád padajúci z útesu"
+        },
+        "caption": {
+          "en": "Múlagljúfur, Iceland",
+          "sk": "Múlagljúfur, Island"
+        },
+        "focus": "60% 50%"
+      },
+      {
+        "image": "public/assets/cms/boardwalk-stairs.jpg",
+        "alt": {
+          "en": "A person with a backpack walking down a long wooden staircase into a dry valley",
+          "sk": "Človek s batohom schádzajúci po dlhom drevenom schodisku do suchého údolia"
+        },
+        "caption": {
+          "en": "Passadiços Barranco do Demo, Portugal",
+          "sk": "Passadiços Barranco do Demo, Portugalsko"
+        },
+        "focus": "50% 45%"
+      }
+    ]
+  },
+  "travel": {
+    "visited": [
+      "IS",
+      "PT",
+      "ES",
+      "FR",
+      "GB-ENG",
+      "BE",
+      "NL",
+      "DE",
+      "PL",
+      "AT",
+      "CZ",
+      "HR",
+      "HU",
+      "SK",
+      "IT",
+      "TR"
+    ]
+  }
+}
