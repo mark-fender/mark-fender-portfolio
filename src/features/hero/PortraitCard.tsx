@@ -9,14 +9,9 @@ const HOVER_SCALE = 1.02;
 const PORTRAIT_LIGHT = lightStyle('portrait');
 
 // Tilt follows a mouse pointer only; touch and reduced motion get a still card.
-type Props = {
-  image: { src: string; width: number; height: number };
-  alt: string;
-  children: ReactNode;
-  className?: string;
-};
+type Props = { alt: string; children: ReactNode; className?: string };
 
-const PortraitCard = ({ image, alt, children, className }: Props) => {
+const PortraitCard = ({ alt, children, className }: Props) => {
   const reduceMotion = useReducedMotion();
   const rotateX = useSpring(0, spring.tilt);
   const rotateY = useSpring(0, spring.tilt);
@@ -50,10 +45,10 @@ const PortraitCard = ({ image, alt, children, className }: Props) => {
         {/* Keep the mobile LCP image visible throughout its entrance. */}
         <div className='overflow-hidden rounded-lg'>
           <Image
-            src={image.src}
+            src='/assets/photo.jpeg'
             alt={alt}
-            width={image.width}
-            height={image.height}
+            width={800}
+            height={800}
             preload
             sizes='(max-width: 452px) 100vw, 420px'
             className='aspect-4/5 w-full animate-develop object-cover object-[50%_28%] saturate-[.7] contrast-[1.04] [animation-delay:0.1s] motion-reduce:animate-none'

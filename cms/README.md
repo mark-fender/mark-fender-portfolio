@@ -12,7 +12,7 @@ npm install
 npm run develop        # http://localhost:1337/admin, SQLite in .tmp/data.db
 ```
 
-Seed an empty instance with the site's content (both languages and the images in `seed/images`):
+Seed an empty instance with the site's content, in both languages:
 
 ```sh
 STRAPI_URL=http://localhost:1337 STRAPI_SEED_TOKEN=<full-access token> npm run seed
@@ -25,11 +25,13 @@ Create the token in Settings → API Tokens. The site itself reads with a separa
 | Piece    | Service                              |
 | -------- | ------------------------------------ |
 | App      | Render free web service, `render.yaml` at the repo root |
-| Database | Neon Postgres, pooled connection string, `sslmode=require` |
-| Media    | Cloudflare R2 bucket with public access |
+| Database | Neon Postgres, direct connection string (no `-pooler`), `sslmode=require` |
 
-Render's disk is wiped on every deploy, so uploads must go to R2 (set `R2_*`). The free instance
-sleeps after about 15 minutes; the site retries while it wakes.
+The free instance sleeps after about 15 minutes; the site retries while it wakes.
+
+The CMS holds text only. Images are static files in the site's `public/assets`: the portrait,
+and the Off the clock photos with their alt text and captions in `src/content/photos.ts`. Render's
+disk is wiped on every deploy, so nothing should be uploaded to the Media Library.
 
 ## Content rules
 

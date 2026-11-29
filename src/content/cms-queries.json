@@ -1,7 +1,7 @@
 {
   "site-profile": {
     "localized": true,
-    "query": "populate[portrait][fields][0]=url&populate[portrait][fields][1]=width&populate[portrait][fields][2]=height&populate[portrait][fields][3]=name&populate[socials]=true"
+    "query": "populate[socials]=true"
   },
   "roles": {
     "localized": true,
@@ -17,7 +17,7 @@
   },
   "off-the-clock": {
     "localized": true,
-    "query": "populate[items]=true&populate[photos][populate][image][fields][0]=url&populate[photos][populate][image][fields][1]=width&populate[photos][populate][image][fields][2]=height&populate[photos][populate][image][fields][3]=name"
+    "query": "populate[items]=true"
   },
   "travel": {
     "localized": false,

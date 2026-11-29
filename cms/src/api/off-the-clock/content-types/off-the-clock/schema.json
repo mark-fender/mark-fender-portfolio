@@ -5,7 +5,7 @@
     "singularName": "off-the-clock",
     "pluralName": "off-the-clocks",
     "displayName": "Off the clock",
-    "description": "The Now card and the photo strip."
+    "description": "The Now card. The photos stay in code."
   },
   "options": {
     "draftAndPublish": true
@@ -32,16 +32,6 @@
       "pluginOptions": {
         "i18n": {
           "localized": false
-        }
-      }
-    },
-    "photos": {
-      "type": "component",
-      "repeatable": true,
-      "component": "now.photo",
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
         }
       }
     }

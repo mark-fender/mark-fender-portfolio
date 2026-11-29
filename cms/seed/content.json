@@ -21,7 +21,6 @@
       "MobX-State-Tree"
     ],
     "xpYears": 9,
-    "portrait": "public/assets/cms/portrait.jpeg",
     "socials": [
       {
         "label": "LinkedIn",
@@ -398,45 +397,7 @@
         "href": null
       }
     ],
-    "updated": "2026-11-01",
-    "photos": [
-      {
-        "image": "public/assets/cms/basalt-canyon.jpg",
-        "alt": {
-          "en": "A person standing on basalt columns beside a turquoise river in a narrow canyon",
-          "sk": "Človek stojaci na čadičových stĺpoch pri tyrkysovej rieke v úzkom kaňone"
-        },
-        "caption": {
-          "en": "Stuðlagil, Iceland",
-          "sk": "Stuðlagil, Island"
-        },
-        "focus": "50% 75%"
-      },
-      {
-        "image": "public/assets/cms/moss-canyon.jpg",
-        "alt": {
-          "en": "Moss-covered canyon walls with a thin waterfall falling from a cliff",
-          "sk": "Steny kaňonu porastené machom a tenký vodopád padajúci z útesu"
-        },
-        "caption": {
-          "en": "Múlagljúfur, Iceland",
-          "sk": "Múlagljúfur, Island"
-        },
-        "focus": "60% 50%"
-      },
-      {
-        "image": "public/assets/cms/boardwalk-stairs.jpg",
-        "alt": {
-          "en": "A person with a backpack walking down a long wooden staircase into a dry valley",
-          "sk": "Človek s batohom schádzajúci po dlhom drevenom schodisku do suchého údolia"
-        },
-        "caption": {
-          "en": "Passadiços Barranco do Demo, Portugal",
-          "sk": "Passadiços Barranco do Demo, Portugalsko"
-        },
-        "focus": "50% 45%"
-      }
-    ]
+    "updated": "2026-11-01"
   },
   "travel": {
     "visited": [

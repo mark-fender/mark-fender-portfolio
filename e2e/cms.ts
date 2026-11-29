@@ -1,5 +1,5 @@
 import { getRoles } from '../src/content/experience';
-import { getOffTheClock } from '../src/content/now';
+import { getNowCard } from '../src/content/now';
 import { getProjects } from '../src/content/projects';
 import { getProfile } from '../src/content/site';
 import { getSkillGroups } from '../src/content/skills';
@@ -9,12 +9,12 @@ import { getSkillGroups } from '../src/content/skills';
 process.env.CMS_SOURCE = 'fixture';
 
 export const loadContent = async () => {
-  const [profile, projects, skillGroups, roles, offTheClock] = await Promise.all([
+  const [profile, projects, skillGroups, roles, nowCard] = await Promise.all([
     getProfile(),
     getProjects(),
     getSkillGroups(),
     getRoles(),
-    getOffTheClock(),
+    getNowCard(),
   ]);
-  return { profile, projects, skillGroups, roles, nowItems: offTheClock.items };
+  return { profile, projects, skillGroups, roles, nowItems: nowCard.items };
 };

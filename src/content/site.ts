@@ -1,10 +1,11 @@
 import { cache } from 'react';
 import { z } from 'zod';
 import type { Localized } from '@/lib/i18n';
-import { entry, fetchSingle, localized, media, shared, text, type Media } from './cms';
+import { entry, fetchSingle, localized, shared, text } from './cms';
 
 // Who the site is for. It stays in code: static metadata and the site URL are read where nothing
-// can wait for the CMS. Everything else about the profile is edited in Strapi.
+// can wait for the CMS. Everything else about the profile is edited in Strapi. The portrait is a static
+// file, public/assets/photo.jpeg.
 export const site = {
   name: 'Marek Lipčák',
   // Footer wordmark: the handle, so the name isn't repeated once more at the foot of the page.
@@ -28,7 +29,6 @@ export type Profile = {
   description: Localized;
   stack: readonly string[];
   xpYears: number;
-  portrait: Media;
   socials: readonly Social[];
 };
 
@@ -50,7 +50,6 @@ const schema = entry.extend({
   description: text,
   stack: z.array(text).min(1),
   xpYears: z.number().int().nonnegative(),
-  portrait: media,
   socials: z.array(
     z.object({
       label: z.enum(socialLabels),
@@ -62,7 +61,7 @@ const schema = entry.extend({
 
 export const getProfile = cache(async (): Promise<Profile> => {
   const profile = await fetchSingle('site-profile', schema);
-  const { city, country, timeZone, stack, xpYears, portrait, socials } = shared(profile);
+  const { city, country, timeZone, stack, xpYears, socials } = shared(profile);
   return {
     city,
     country,
@@ -72,7 +71,6 @@ export const getProfile = cache(async (): Promise<Profile> => {
     description: localized(profile, (p) => p.description),
     stack,
     xpYears,
-    portrait,
     socials: socials.map(({ label, href }) => ({ label, href })),
   };
 });

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { strapiGet } from '@/lib/strapi';
 import fixture from './cms-fixture.json';
 import { getRoles } from './experience';
-import { getOffTheClock } from './now';
+import { getNowCard } from './now';
 import { getProjects } from './projects';
 import { getVisited } from './travel';
 
@@ -56,29 +56,19 @@ describe('content rules', () => {
     );
   });
 
-  it('needs the Now items and photos to match across languages', async () => {
+  it('needs the Now items to match across languages', async () => {
     serve((c) => {
       const sk = c['off-the-clock']!.sk!.data as Row;
       (sk.items as Row[]).reverse();
-      (sk.photos as unknown[]).pop();
       const en = c['off-the-clock']!.en!.data as Row;
       (en.items as Row[])[2]!.key = 'learning';
     });
-    await expect(getOffTheClock()).rejects.toThrow(
+    await expect(getNowCard()).rejects.toThrow(
       [
         'The Now items in sk (listening, reading, learning) differ from en.',
-        'sk has 2 photos, en 3.',
         'The Now item learning appears more than once.',
       ].join('\n- '),
     );
-  });
-
-  it('uses a default focus when a photo has none', async () => {
-    serve((c) => {
-      for (const locale of ['en', 'sk'])
-        ((c['off-the-clock']![locale]!.data as Row).photos as Row[])[0]!.focus = null;
-    });
-    expect((await getOffTheClock()).photos[0]!.focus).toBe('50% 50%');
   });
 
   it('lists each visited place once', async () => {

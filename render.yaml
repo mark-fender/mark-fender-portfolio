@@ -1,5 +1,6 @@
 # Render Blueprint for the Strapi CMS in cms/. Free plan: it sleeps when idle and wakes on the
 # next request (about a minute); the site only calls it at build time and after a publish.
+# The site's images are static files in its repository, so the CMS needs no media storage.
 # Secrets marked `sync: false` are entered once in the Render dashboard, never committed.
 services:
   - type: web
@@ -32,17 +33,8 @@ services:
         generateValue: true
       - key: DATABASE_CLIENT
         value: postgres
+      # Neon's direct string (DATABASE_URL in `neon env pull`), not the -pooler one.
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_SSL
         value: 'true'
-      - key: R2_ACCOUNT_ID
-        sync: false
-      - key: R2_ACCESS_KEY_ID
-        sync: false
-      - key: R2_SECRET_ACCESS_KEY
-        sync: false
-      - key: R2_BUCKET
-        sync: false
-      - key: R2_PUBLIC_URL
-        sync: false

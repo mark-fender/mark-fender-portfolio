@@ -5,11 +5,8 @@
 // The token needs full access (Settings → API Tokens) and is only used here; the site reads with a
 // read-only token. Seeding refuses to run against a Strapi that already has projects.
 import { readFile } from 'node:fs/promises';
-import { basename } from 'node:path';
 
 const root = new URL('../seed/', import.meta.url);
-// Image paths in content.json are relative to the repository root.
-const repo = new URL('../../', import.meta.url);
 const url = process.env.STRAPI_URL?.replace(/\/+$/, '');
 const token = process.env.STRAPI_SEED_TOKEN;
 if (!url || !token) {
@@ -20,11 +17,8 @@ if (!url || !token) {
 const api = async (method, path, body) => {
   const res = await fetch(`${url}/api/${path}`, {
     method,
-    headers: {
-      authorization: `Bearer ${token}`,
-      ...(body instanceof FormData ? {} : { 'content-type': 'application/json' }),
-    },
-    body: body instanceof FormData ? body : body && JSON.stringify(body),
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: body && JSON.stringify(body),
   });
   const text = await res.text();
   if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${text}`);
@@ -38,18 +32,6 @@ if (existing.meta.pagination.total > 0) {
   console.error('Strapi already has projects. Seed an empty instance only.');
   process.exit(1);
 }
-
-// Uploads an image once and returns its id.
-const upload = async (path) => {
-  const name = basename(path);
-  const found = await api('GET', `upload/files?filters[name][$eq]=${encodeURIComponent(name)}`);
-  if (found.length > 0) return found[0].id;
-  const form = new FormData();
-  form.append('files', new Blob([await readFile(new URL(path, repo))]), name);
-  const [file] = await api('POST', 'upload', form);
-  console.log(`uploaded ${name}`);
-  return file.id;
-};
 
 // Splits { en, sk } values into one object per locale; other values are shared by both.
 const isLocalized = (v) =>
@@ -72,8 +54,7 @@ const putSingle = async (type, entry, locales = ['en', 'sk']) => {
     await api('PUT', `${type}?locale=${locale}`, { data: pick(entry, locale) });
 };
 
-const portrait = await upload(content.site.portrait);
-await putSingle('site-profile', { ...content.site, portrait });
+await putSingle('site-profile', content.site);
 
 for (const role of content.roles)
   await createCollection('roles', {
@@ -84,10 +65,7 @@ for (const role of content.roles)
 for (const project of content.projects) await createCollection('projects', project);
 for (const group of content.skillGroups) await createCollection('skill-groups', group);
 
-const photos = [];
-for (const photo of content.offTheClock.photos)
-  photos.push({ ...photo, image: await upload(photo.image) });
-await putSingle('off-the-clock', { ...content.offTheClock, photos });
+await putSingle('off-the-clock', content.offTheClock);
 
 await api('PUT', 'travel', { data: content.travel });
 

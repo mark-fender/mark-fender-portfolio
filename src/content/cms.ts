@@ -63,15 +63,6 @@ export const fail = (what: string, problems: readonly string[]) => {
 // Text that must say something: an empty translation fails the build.
 export const text = z.string().trim().min(1);
 
-// Local uploads come back site-relative; R2 media is already absolute. Fixture media is in public/.
-const mediaUrl = (url: string) =>
-  /^https?:\/\//.test(url) || fromFixture() ? url : new URL(url, env('STRAPI_URL')).href;
-
-export const media = z
-  .object({ url: text, width: z.number().int().positive(), height: z.number().int().positive() })
-  .transform(({ url, width, height }) => ({ src: mediaUrl(url), width, height }));
-export type Media = z.output<typeof media>;
-
 // Every Strapi document has an id shared by its translations.
 export const entry = z.object({ documentId: text });
 type Entry = z.ZodType<{ documentId: string }>;

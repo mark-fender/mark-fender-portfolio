@@ -75,7 +75,6 @@ const Hero = async ({ locale }: { locale: Locale }) => {
             </div>
           </div>
           <PortraitCard
-            image={profile.portrait}
             alt={copy.portrait}
             className='max-w-105 min-[920px]:max-w-85 min-[920px]:flex-[1_1_280px]'>
             <dl className='grid grid-cols-[64px_1fr] gap-y-2 text-label/[1.4]'>

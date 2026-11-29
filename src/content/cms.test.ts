@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { strapiGet } from '@/lib/strapi';
-import { entry, fetchCollection, fetchShared, fetchSingle, media, parse, text } from './cms';
+import { entry, fetchCollection, fetchShared, fetchSingle, text } from './cms';
 
 vi.mock('@/lib/strapi', () => ({ strapiGet: vi.fn() }));
 const get = vi.mocked(strapiGet);
@@ -98,16 +98,6 @@ describe('reading Strapi', () => {
     );
   });
 
-  it('makes local uploads absolute and leaves R2 URLs alone', () => {
-    const image = (url: string) => parse(media, { url, width: 4, height: 3 }, 'image');
-    expect(image('/uploads/a.jpg')).toEqual({
-      src: 'https://cms.example.com/uploads/a.jpg',
-      width: 4,
-      height: 3,
-    });
-    expect(image('https://media.example.com/a.jpg').src).toBe('https://media.example.com/a.jpg');
-  });
-
   it('explains a missing setting', async () => {
     vi.stubEnv('STRAPI_API_TOKEN', '');
     await expect(fetchShared('travel', z.object({}))).rejects.toThrow(
@@ -117,12 +107,6 @@ describe('reading Strapi', () => {
 });
 
 describe('reading the fixture', () => {
-  it('leaves fixture media in public/', () => {
-    expect(parse(media, { url: '/assets/cms/a.jpg', width: 1, height: 1 }, 'image').src).toBe(
-      '/assets/cms/a.jpg',
-    );
-  });
-
   it('names a resource the snapshot lacks', async () => {
     await expect(fetchSingle('travel', schema)).rejects.toThrow(
       'cms-fixture.json has no travel (en): run npm run cms:snapshot.',

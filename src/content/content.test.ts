@@ -1,8 +1,10 @@
+import { existsSync } from 'node:fs';
 import type { Locale, Localized } from '@/lib/i18n';
 import { describe, expect, it } from 'vitest';
 import { getRoles, roleProblems, type Role } from './experience';
 import { navLinks, sectionLabel, sections, spyIds } from './nav';
-import { formatUpdated, getOffTheClock } from './now';
+import { formatUpdated, getNowCard } from './now';
+import { photos } from './photos';
 import { getProjects, projectProblems, type Project } from './projects';
 import { getProfile } from './site';
 import { getSkillGroups, skillProblems, type SkillGroup } from './skills';
@@ -150,7 +152,6 @@ describe('site profile', () => {
       country: 'SK',
       timeZone: 'Europe/Bratislava',
       stack: ['React', 'TypeScript', 'MobX-State-Tree'],
-      portrait: { src: '/assets/cms/portrait.jpeg', width: 800, height: 800 },
     });
     expect(profile.headline.sk).toBe('Tvorím zložitý softvér, ktorý sa jednoducho používa.');
     expect(profile.socials.map((s) => s.label)).toEqual(['LinkedIn', 'GitHub', 'Instagram']);
@@ -158,18 +159,20 @@ describe('site profile', () => {
 });
 
 describe('off the clock', () => {
-  it('reads the Now items and photos in both languages', async () => {
-    const card = await getOffTheClock();
+  it('reads the Now items in both languages', async () => {
+    const card = await getNowCard();
     expect(card.items.map((i) => i.id)).toEqual(['learning', 'reading', 'listening']);
     expect(card.items[1]!.href).toMatch(/^https:\/\/www\.goodreads\.com\//);
     expect('href' in card.items[0]!).toBe(false);
     expect(card.updated).toEqual({ en: 'Nov 2026', sk: 'nov 2026' });
-    expect(card.photos[0]).toEqual({
-      src: '/assets/cms/basalt-canyon.jpg',
-      alt: expect.objectContaining({ sk: expect.stringContaining('čadičových') }),
-      caption: { en: 'Stuðlagil, Iceland', sk: 'Stuðlagil, Island' },
-      focus: '50% 75%',
-    });
+  });
+
+  it('describes every static photo, which must be in public/, in both languages', () => {
+    for (const { src, alt, caption, focus } of photos) {
+      expect(existsSync(new URL(`../../public${src}`, import.meta.url)), src).toBe(true);
+      for (const text of [alt.en, alt.sk, caption.en, caption.sk]) expect(text, src).not.toBe('');
+      expect(focus, src).toMatch(/^\d{1,3}% \d{1,3}%$/);
+    }
   });
 
   it('writes the month the card was updated in each language', () => {
@@ -278,8 +281,8 @@ describe.runIf(process.env.CONTENT_STRICT)('strict', () => {
       getProjects(),
       getProfile(),
       getSkillGroups(),
-      getOffTheClock(),
+      getNowCard(),
     ]);
-    expect(placeholders({ content, sections })).toEqual([]);
+    expect(placeholders({ content, sections, photos })).toEqual([]);
   });
 });

@@ -18,7 +18,6 @@
   "dependencies": {
     "@strapi/database": "5.64.0",
     "@strapi/plugin-users-permissions": "5.64.0",
-    "@strapi/provider-upload-aws-s3": "^5.64.0",
     "@strapi/strapi": "5.64.0",
     "better-sqlite3": "12.11.1",
     "pg": "^8.23.1",

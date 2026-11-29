@@ -5,7 +5,7 @@
     "singularName": "site-profile",
     "pluralName": "site-profiles",
     "displayName": "Site profile",
-    "description": "Hero, metadata and contact links. Name, role and URL stay in code."
+    "description": "Hero, metadata and contact links. Name, role, URL and images stay in code."
   },
   "options": {
     "draftAndPublish": true
@@ -84,19 +84,6 @@
       "type": "integer",
       "required": true,
       "min": 0,
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
-        }
-      }
-    },
-    "portrait": {
-      "type": "media",
-      "multiple": false,
-      "required": true,
-      "allowedTypes": [
-        "images"
-      ],
       "pluginOptions": {
         "i18n": {
           "localized": false
