@@ -31,5 +31,7 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "cms"]
+  // neon.ts is the Neon CLI's branch policy: the CLI loads it itself, and @neon/config isn't a
+  // dependency of the site.
+  "exclude": ["node_modules", "cms", "neon.ts"]
 }
