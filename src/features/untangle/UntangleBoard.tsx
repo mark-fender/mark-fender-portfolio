@@ -361,7 +361,7 @@ const Board = ({ locale, copy, shown }: Props) => {
             () => load(last ? 0 : s.level + 1),
             last ? copy.playAgain : copy.nextLevel,
           )}
-        {!s.helped && control(ghostButton, () => load(s.level), copy.reset)}
+        {!s.helped && !(s.solved && last) && control(ghostButton, () => load(s.level), copy.reset)}
         {!s.solved &&
           control(
             cn(ghostButton, 'text-muted-foreground'),

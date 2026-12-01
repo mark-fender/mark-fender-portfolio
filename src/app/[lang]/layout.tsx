@@ -1,4 +1,4 @@
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import type { Metadata } from 'next';
 import '@/app/globals.css';
 import Footer from '@/components/layout/Footer';
@@ -21,20 +21,12 @@ import { absoluteUrl, localeUrls, siteUrl } from '@/app/siteUrl';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
-const inter = Inter({
-  // Preload latin only; the latin-ext @font-face (for "č") is still emitted and loads on demand.
-  subsets: ['latin'],
-  variable: '--font-inter',
-  // Optical size: the headlines get Inter's tighter Display drawing instead of the text cut scaled up.
-  axes: ['opsz'],
+const sora = localFont({
+  src: '../fonts/sora/Sora-Variable.ttf',
+  weight: '100 800',
+  style: 'normal',
+  variable: '--font-sora',
   display: 'swap',
-});
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-  // Mono is only small labels; not preloading it keeps it from competing with the LCP text.
-  preload: false,
 });
 
 export const generateStaticParams = () => locales.map((lang) => ({ lang }));
@@ -105,7 +97,7 @@ const RootLayout = async ({ children, params }: LayoutProps<'/[lang]'>) => {
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${jetbrainsMono.variable} motion-safe:scroll-smooth scroll-pt-24`}
+      className={`${sora.variable} motion-safe:scroll-smooth scroll-pt-24`}
       suppressHydrationWarning>
       <body className='flex min-h-dvh flex-col overscroll-none'>
         {/* Show server-rendered content when entrance animations cannot run. */}

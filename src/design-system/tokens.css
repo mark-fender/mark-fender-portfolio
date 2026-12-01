@@ -131,8 +131,9 @@
   --color-syntax-keyword: var(--syntax-keyword);
 
   /* fonts — set by next/font variables in layout.tsx */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  /* Metadata and labels share the same proportional family as the body. */
+  --font-mono: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
 
   --shadow-card: var(--shadow-card);
   --shadow-overlay: var(--shadow-overlay);
@@ -142,7 +143,7 @@
   /* Type utilities bundle size, line height, tracking and weight. text-caption is the 12px floor. */
   --text-display: clamp(2.5rem, 6.2vw, 5.5rem); /* hero headline, contact headline */
   --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.025em; /* Inter at opsz 32 is drawn tight already */
+  --text-display--letter-spacing: -0.025em;
   --text-display--font-weight: 600;
 
   --text-section: clamp(2.25rem, 4vw, 3.25rem); /* section h2 */
@@ -185,7 +186,7 @@
 
   /* Layout */
   --container-content: 75rem; /* 1200px max content width, 24px gutters */
-  /* Inter's wide "0" makes 54ch roughly 72 characters per line. */
+  /* Keep prose within a comfortable reading measure. */
   --container-measure: 54ch;
 
   /* Fluid section rhythm: pt-section-top, pb-section, mb-section-head. */
