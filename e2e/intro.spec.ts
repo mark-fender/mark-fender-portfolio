@@ -56,6 +56,26 @@ test('lockup fits at 320 px', async ({ page }) => {
   expect(box!.x + box!.width).toBeLessThanOrEqual(320);
 });
 
+test('the intro never scrolls the page sideways', async ({ page }) => {
+  // Sample every frame from first paint until the intro is over: the widest overflow seen.
+  await page.addInitScript(() => {
+    const w = window as unknown as { maxOverflowX: number };
+    w.maxOverflowX = 0;
+    const sample = () => {
+      const root = document.documentElement;
+      w.maxOverflowX = Math.max(w.maxOverflowX, root.scrollWidth - root.clientWidth);
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  await introStarted(page);
+  await expect(page.locator('html')).not.toHaveAttribute('data-intro', { timeout: 6000 });
+  expect(
+    await page.evaluate(() => (window as unknown as { maxOverflowX: number }).maxOverflowX),
+  ).toBe(0);
+});
+
 const delays = (selector: string) =>
   `Array.from(document.querySelector(${JSON.stringify(selector)})?.getAnimations() ?? [], (a) => Number(a.effect?.getTiming().delay ?? 0))`;
 

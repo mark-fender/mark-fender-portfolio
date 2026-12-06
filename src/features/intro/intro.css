@@ -7,6 +7,13 @@
 
 html[data-intro] {
   --intro-offset: var(--intro-hero-delay);
+  /* The page settle scales main past the window's edges. Clip it at body, so the overflow never
+     reaches the viewport, where it would scroll sideways. html's own value goes to the viewport
+     (as hidden), and a non-visible one there keeps body's clip on body instead of passing it up. */
+  overflow-x: clip;
+  & body {
+    overflow-x: clip;
+  }
 
   & .intro {
     position: fixed;
