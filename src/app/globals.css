@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../design-system/tokens.css';
+@import '../features/intro/intro.css';
 @import 'tw-animate-css';
 
 @utility page-container {

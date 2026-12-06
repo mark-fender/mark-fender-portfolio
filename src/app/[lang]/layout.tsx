@@ -4,6 +4,7 @@ import '@/app/globals.css';
 import Footer from '@/components/layout/Footer';
 import Header from '@/components/layout/Header';
 import Providers from '@/app/providers';
+import { IntroLoader, introBootScript } from '@/features/intro';
 import { navLinks, spyIds } from '@/content/nav';
 import { getProfile, site, type Profile } from '@/content/site';
 import { ui } from '@/content/ui';
@@ -99,7 +100,13 @@ const RootLayout = async ({ children, params }: LayoutProps<'/[lang]'>) => {
       lang={locale}
       className={`${sora.variable} motion-safe:scroll-smooth scroll-pt-24`}
       suppressHydrationWarning>
+      <head>
+        {/* Blocking, before first paint: decides whether the intro plays (features/intro/boot.ts).
+            In <head> rather than <body>, where React logs an error for a <script> in development. */}
+        <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
+      </head>
       <body className='flex min-h-dvh flex-col overscroll-none'>
+        <IntroLoader wordmark={site.wordmark} />
         {/* Show server-rendered content when entrance animations cannot run. */}
         <noscript>
           <style>
