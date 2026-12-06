@@ -68,3 +68,35 @@ test('each language has a generated share image at the advertised size', async (
     expect(png.readUInt32BE(20)).toBe(630);
   }
 });
+
+test('the content security policy blocks other origins and inline event handlers', async ({
+  page,
+  pageErrors,
+}) => {
+  for (const path of ['/', '/sk']) {
+    const response = await page.goto(path);
+    expect(response!.headers()['content-security-policy']).toContain("default-src 'self'");
+    const blocked = await page.evaluate(
+      () =>
+        new Promise<string[]>((resolve) => {
+          const seen: string[] = [];
+          document.addEventListener('securitypolicyviolation', ({ effectiveDirective }) => {
+            seen.push(effectiveDirective);
+            if (seen.length === 2) resolve(seen.sort());
+          });
+          // .invalid never resolves, and the policy stops the request before it is sent.
+          fetch('https://example.invalid/').catch(() => {});
+          const target = document.createElement('div');
+          target.setAttribute('onclick', 'window.handlerRan = true');
+          document.body.append(target);
+          target.click();
+        }),
+    );
+    expect(blocked).toEqual(['connect-src', 'script-src-attr']);
+    expect(await page.evaluate(() => 'handlerRan' in window)).toBe(false);
+  }
+  // The browser logs each blocked attempt as a console error; any other error still fails the test.
+  const expected = (error: string) =>
+    error.includes('example.invalid') || error.includes('inline event handler');
+  pageErrors.splice(0, pageErrors.length, ...pageErrors.filter((error) => !expected(error)));
+});
