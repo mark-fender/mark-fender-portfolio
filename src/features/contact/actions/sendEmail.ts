@@ -6,7 +6,7 @@ import { Resend } from 'resend';
 import ContactFormEmail, { contactFormText } from '../email/ContactFormEmail';
 import { ui } from '@/content/ui';
 import { toLocale } from '@/lib/i18n';
-import { isRateLimited, releaseHit } from '@/lib/rateLimit';
+import { rateLimit } from '@/lib/rateLimit';
 import {
   EMAIL_MAX_LENGTH,
   isEmail,
@@ -25,9 +25,11 @@ export const sendEmail = async (formData: FormData): Promise<Result> => {
   if (formData.get('website')) return { error: null };
   const errors = ui[toLocale(formData.get('locale'))].contact.errors;
   const h = await headers();
-  // Vercel sets x-real-ip / x-forwarded-for itself, so clients can't spoof them there.
+  // Vercel overwrites x-forwarded-for and sets x-real-ip to the client's address, so clients can't
+  // spoof them there. Off Vercel (`next start`) anyone can set them: the e2e tests rely on that.
   const ip = h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-  if (isRateLimited(`request:${ip}`, REQUEST_LIMIT)) return { error: errors.tooMany };
+  if ((await rateLimit('contact:request', ip, REQUEST_LIMIT)).limited)
+    return { error: errors.tooMany };
 
   const senderName = formData.get('senderName');
   const senderEmail = formData.get('senderEmail');
@@ -48,8 +50,8 @@ export const sendEmail = async (formData: FormData): Promise<Result> => {
   }
   // Only a message that goes out uses up the sender's allowance: the check comes after
   // validation, and a failed delivery hands the slot back so the sender can retry.
-  const sendKey = `send:${ip}`;
-  if (isRateLimited(sendKey)) return { error: errors.tooMany };
+  const sendHit = await rateLimit('contact:send', ip);
+  if (sendHit.limited) return { error: errors.tooMany };
 
   try {
     const { error } = await new Resend(RESEND_API_KEY).emails.send({
@@ -63,7 +65,7 @@ export const sendEmail = async (formData: FormData): Promise<Result> => {
     if (error) throw error;
     return { error: null };
   } catch (error) {
-    releaseHit(sendKey);
+    await sendHit.release();
     console.error('sendEmail failed', error); // details stay in server logs
     return { error: errors.failed };
   }

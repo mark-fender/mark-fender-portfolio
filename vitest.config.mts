@@ -6,8 +6,14 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
-    // Tests read the CMS snapshot, never a live Strapi.
-    env: { CMS_SOURCE: 'fixture' },
+    // Tests read the CMS snapshot, never a live Strapi, and never reach Upstash Redis.
+    env: {
+      CMS_SOURCE: 'fixture',
+      KV_REST_API_URL: '',
+      KV_REST_API_TOKEN: '',
+      UPSTASH_REDIS_REST_URL: '',
+      UPSTASH_REDIS_REST_TOKEN: '',
+    },
     restoreMocks: true,
     unstubEnvs: true,
     unstubGlobals: true,

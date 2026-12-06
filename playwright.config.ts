@@ -26,6 +26,11 @@ export default defineConfig({
       MY_EMAIL: '',
       RESEND_EMAIL_DOMAIN: '',
       SPOTIFY_REFRESH_TOKEN: '',
+      // The contact form's rate limit counts in memory, not in the shared Redis.
+      KV_REST_API_URL: '',
+      KV_REST_API_TOKEN: '',
+      UPSTASH_REDIS_REST_URL: '',
+      UPSTASH_REDIS_REST_TOKEN: '',
       // Pages are built from the CMS snapshot in src/content/cms-fixture.json.
       CMS_SOURCE: 'fixture',
     },

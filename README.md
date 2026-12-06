@@ -55,7 +55,8 @@ without Strapi or any keys. To read the real CMS, put `STRAPI_URL` and `STRAPI_A
 ### Environment variables
 
 All of them are optional when `CMS_SOURCE=fixture` is set; a missing integration falls back
-quietly (the contact form reports an error, the Now card shows its written value).
+quietly (the contact form reports an error or limits per server instance, the Now card shows its
+written value).
 
 | Variable                                                              | Used for                                                                         |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -63,6 +64,7 @@ quietly (the contact form reports an error, the Now card shows its written value
 | `REVALIDATE_SECRET`                                                   | The secret Strapi's webhook sends in the `x-revalidate-secret` header.           |
 | `CMS_SOURCE`                                                          | `fixture` reads the snapshot in place of Strapi.                                 |
 | `RESEND_API_KEY`, `RESEND_EMAIL_DOMAIN`, `MY_EMAIL`                   | Sending the contact form.                                                        |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN`                                | The contact form's shared rate limit (Upstash Redis). Or `UPSTASH_REDIS_REST_*`. |
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` | The last played track. `npm run spotify:auth` gets the refresh token.            |
 | `NEXT_PUBLIC_SITE_URL`                                                | Overrides `https://www.markfender.dev/` in metadata, the sitemap and robots.txt. |
 
