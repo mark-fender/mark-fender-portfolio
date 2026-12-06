@@ -4,3 +4,51 @@ updates:
     directory: '/'
     schedule:
       interval: 'monthly'
+
+  # Strapi CMS (cms/package.json and its own lockfile).
+  - package-ecosystem: 'npm'
+    directory: '/cms'
+    schedule:
+      interval: 'monthly'
+    groups:
+      # All @strapi/* packages must move together.
+      strapi:
+        patterns:
+          - '@strapi/*'
+      # Everything else: minor and patch in one PR. Majors stay separate.
+      cms-minor-patch:
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
+    ignore:
+      # Strapi majors go through `npm run upgrade` (@strapi/upgrade codemods).
+      - dependency-name: '@strapi/*'
+        update-types: ['version-update:semver-major']
+      # Strapi 5 peers: react ^18, react-dom ^18, styled-components ^6.
+      - dependency-name: 'react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'react-dom'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react-dom'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'styled-components'
+        update-types: ['version-update:semver-major']
+      # tar is transitive, so this only affects security updates (`versions` applies there,
+      # `update-types` does not). tar 8 breaks `strapi import`, and a security update would
+      # rewrite the `tar` override. koa-session's nested zod 3 needs no rule: its own range
+      # (^3.24.1) already keeps zod 4 out, and Strapi's own zod 4 should keep getting fixes.
+      - dependency-name: 'tar'
+        versions: ['>=8.0.0']
+
+  # Base image in cms/Dockerfile (node:24-slim). Strapi 5.65 supports Node 22 to 26.
+  - package-ecosystem: 'docker'
+    directory: '/cms'
+    schedule:
+      interval: 'monthly'
+    ignore:
+      - dependency-name: 'node'
+        versions: ['>=27']
