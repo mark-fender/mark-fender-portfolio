@@ -1,8 +1,13 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 test.use({ intro: true });
 
 const overlay = '[data-intro-overlay]';
+
+// Input only skips while the overlay is up (until 1.65 s), so act as soon as the boot script ran.
+const introStarted = (page: Page) =>
+  page.waitForFunction(() => document.documentElement.hasAttribute('data-intro'));
 
 test('plays once per session', async ({ page }) => {
   // The intro runs from first paint, not from `load`, which can come after it has ended.
@@ -29,7 +34,8 @@ test('ends by itself', async ({ page }) => {
 
 test('Tab skips the intro and focuses the skip link', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Keyboard navigation is a desktop concern.');
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'commit' });
+  await introStarted(page);
   await page.keyboard.press('Tab');
   await expect(page.locator('html')).toHaveAttribute('data-intro-skip', '');
   const skipLink = page.getByRole('link', { name: 'Skip to content' });
@@ -64,8 +70,8 @@ test('hero entrance waits for the intro', async ({ page }) => {
 });
 
 test('skip starts the entrance at once', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(400);
+  await page.goto('/', { waitUntil: 'commit' });
+  await introStarted(page);
   await page.keyboard.press('Shift');
   await expect(page.locator('html')).toHaveAttribute('data-intro-skip', '');
   const allLit = () =>
@@ -98,4 +104,28 @@ test('language switch after the intro has no entrance delay', async ({ page }) =
 test('footer has no wordmark', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('footer')).not.toContainText('markfender');
+});
+
+test('input after the hand-off leaves the hero as it is', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(3000);
+  await page.keyboard.press('Shift');
+  await page.waitForTimeout(100);
+  // One snapshot, not a retrying assertion: the 5 s cleanup would mask a rewind.
+  const state = await page.evaluate(() => ({
+    skipped: document.documentElement.hasAttribute('data-intro-skip'),
+    introOpacity: getComputedStyle(document.querySelector('#home p')!).opacity,
+  }));
+  expect(state).toEqual({ skipped: false, introOpacity: '1' });
+});
+
+test('a skip also ends the page settle', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'commit' });
+  await introStarted(page);
+  await page.keyboard.press('Shift');
+  await expect(page.locator('html')).toHaveAttribute('data-intro-skip', '');
+  const settling = await page.evaluate(
+    () => document.querySelector('main')!.getAnimations().length,
+  );
+  expect(settling).toBe(0);
 });

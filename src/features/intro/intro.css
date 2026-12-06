@@ -50,7 +50,7 @@ html[data-intro] {
   /* The page settles in underneath with transform only: its opacity never animates, so the
      overlay's fade isn't multiplied by a second one. Scaled about the first screen; skipped when
      the page opens at an anchor, where it would slide the content sideways. */
-  &:not(:has(:target)) main {
+  &:not([data-intro-skip]):not(:has(:target)) main {
     transform-origin: 50% 50vh;
     animation: intro-settle var(--intro-settle) var(--ease-out-strong) var(--intro-settle-delay)
       backwards;

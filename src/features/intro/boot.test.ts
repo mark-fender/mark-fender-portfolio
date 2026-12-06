@@ -1,5 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { INTRO_CLEANUP_MS, INTRO_STORAGE_KEY, introBoot, introBootScript } from './boot';
+import {
+  INTRO_CLEANUP_MS,
+  INTRO_HANDOFF_MS,
+  INTRO_HERO_DELAY_MS,
+  INTRO_STORAGE_KEY,
+  introBoot,
+  introBootScript,
+} from './boot';
+
+const boot = () =>
+  introBoot(INTRO_STORAGE_KEY, INTRO_CLEANUP_MS, INTRO_HERO_DELAY_MS, INTRO_HANDOFF_MS);
 
 const SKIP_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
 
@@ -49,14 +59,14 @@ describe('introBoot', () => {
 
   it('plays on a first visit', () => {
     const { attrs, storage } = setup();
-    introBoot(INTRO_STORAGE_KEY, INTRO_CLEANUP_MS);
+    boot();
     expect(attrs.get('data-intro')).toBe('');
     expect(storage.setItem).toHaveBeenCalledWith('intro-played', '1');
   });
 
   it('does not play with reduced motion', () => {
     const { attrs, storage } = setup({ reducedMotion: true });
-    introBoot(INTRO_STORAGE_KEY, INTRO_CLEANUP_MS);
+    boot();
     expect(attrs.has('data-intro')).toBe(false);
     expect(storage.getItem).not.toHaveBeenCalled();
     expect(storage.setItem).not.toHaveBeenCalled();
@@ -64,20 +74,20 @@ describe('introBoot', () => {
 
   it('does not play when already played', () => {
     const { attrs } = setup({ played: true });
-    introBoot(INTRO_STORAGE_KEY, INTRO_CLEANUP_MS);
+    boot();
     expect(attrs.has('data-intro')).toBe(false);
   });
 
   it('does not play when storage throws', () => {
     const { attrs, listeners } = setup({ storageThrows: true });
-    expect(() => introBoot(INTRO_STORAGE_KEY, INTRO_CLEANUP_MS)).not.toThrow();
+    expect(() => boot()).not.toThrow();
     expect(attrs.has('data-intro')).toBe(false);
     expect(listeners.size).toBe(0);
   });
 
   it('a key press skips', () => {
     const { attrs, props, listeners } = setup();
-    introBoot(INTRO_STORAGE_KEY, INTRO_CLEANUP_MS);
+    boot();
     expect([...listeners.keys()].sort()).toEqual([...SKIP_EVENTS].sort());
     vi.advanceTimersByTime(400);
     listeners.get('keydown')!(new Event('keydown'));
@@ -88,7 +98,7 @@ describe('introBoot', () => {
 
   it('cleans up after the intro', () => {
     const { attrs, props, listeners } = setup();
-    introBoot(INTRO_STORAGE_KEY, INTRO_CLEANUP_MS);
+    boot();
     vi.advanceTimersByTime(300);
     listeners.get('wheel')!(new Event('wheel'));
     vi.advanceTimersByTime(INTRO_CLEANUP_MS - 300 - 1);
@@ -101,9 +111,28 @@ describe('introBoot', () => {
 
   it('removes the skip listeners at cleanup when nothing skipped', () => {
     const { listeners } = setup();
-    introBoot(INTRO_STORAGE_KEY, INTRO_CLEANUP_MS);
+    boot();
     vi.advanceTimersByTime(INTRO_CLEANUP_MS);
     expect(listeners.size).toBe(0);
+  });
+
+  it('a skip after the hero has started keeps its offset', () => {
+    const { props, listeners } = setup();
+    boot();
+    vi.advanceTimersByTime(1400);
+    listeners.get('pointerdown')!(new Event('pointerdown'));
+    expect(props.get('--intro-offset')).toBe('1.15s');
+  });
+
+  it('stops listening once the hand-off ends', () => {
+    const { attrs, listeners } = setup();
+    boot();
+    vi.advanceTimersByTime(INTRO_HANDOFF_MS - 1);
+    expect(listeners.size).toBe(4);
+    vi.advanceTimersByTime(1);
+    expect(listeners.size).toBe(0);
+    expect(attrs.has('data-intro')).toBe(true);
+    expect(attrs.has('data-intro-skip')).toBe(false);
   });
 
   it('the serialized script runs', () => {
