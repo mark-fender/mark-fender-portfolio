@@ -42,9 +42,20 @@ Create the token in Settings → API Tokens. The site itself reads with a separa
 
 The free instance sleeps after about 15 minutes; the site retries while it wakes.
 
+With `IS_PROXIED=true`, Strapi takes the client IP from the `True-Client-IP` header set by
+Cloudflare in front of Render, not from `X-Forwarded-For`, which a client can fake. The admin login
+rate limit keys on that IP. Render doesn't document the header, so check it after a deploy: if every
+login shares one IP, five wrong passwords from anyone lock the admin email for five minutes.
+
 The CMS holds text only. Images are static files in the site's `public/assets`: the portrait,
 and the Off the clock photos with their alt text and captions in `src/content/photos.ts`. Render's
-disk is wiped on every deploy, so nothing should be uploaded to the Media Library.
+disk is wiped on every deploy, so nothing should be uploaded to the Media Library. Multipart
+request bodies are switched off (`config/middlewares.ts`), so uploads, including a custom
+admin-panel logo, fail.
+
+The site reads Strapi with an API token and has no end users. On every boot `src/index.ts` turns
+off Users & Permissions sign-up and removes all Public and Authenticated role permissions, so a
+permission granted in the admin panel lasts only until the next restart. Use an API token instead.
 
 ## Publishing
 
