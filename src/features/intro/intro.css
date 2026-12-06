@@ -1,0 +1,165 @@
+/* Intro loader. Everything lives under html[data-intro], which the boot script (boot.ts) sets
+   before first paint; without it the overlay doesn't render and the page is unchanged. */
+
+.intro {
+  display: none;
+}
+
+html[data-intro] {
+  --intro-offset: var(--intro-hero-delay);
+  /* The page settle scales main past the window's edges. Clip it at body, so the overflow never
+     reaches the viewport, where it would scroll sideways. html's own value goes to the viewport
+     (as hidden), and a non-visible one there keeps body's clip on body instead of passing it up. */
+  overflow-x: clip;
+  & body {
+    overflow-x: clip;
+  }
+
+  & .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 90; /* the skip link (z-100) stays above */
+    display: block;
+    pointer-events: none;
+    transition:
+      opacity var(--intro-skip) var(--ease-out-strong),
+      visibility 0s linear var(--intro-skip);
+    animation: intro-gone 1ms calc(var(--intro-exit-delay) + var(--intro-exit)) forwards;
+  }
+
+  & .intro-stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--background);
+    animation: intro-out var(--intro-exit) cubic-bezier(0.65, 0, 0.35, 1) var(--intro-exit-delay)
+      both;
+  }
+
+  & .intro-lockup {
+    width: min(84vw, 560px);
+    height: auto;
+    animation:
+      intro-lockup-out var(--intro-exit) var(--ease-out-strong) var(--intro-exit-delay) both,
+      intro-lockup-fade calc(var(--intro-exit) * 0.75) ease-out var(--intro-exit-delay) both;
+  }
+
+  & .intro-band {
+    animation: intro-sweep var(--intro-sweep) cubic-bezier(0.45, 0, 0.25, 1)
+      var(--intro-sweep-delay) both;
+  }
+
+  & .intro-word {
+    animation: intro-word-in var(--intro-word) var(--ease-out-strong) var(--intro-word-delay) both;
+  }
+
+  /* The page settles in underneath with transform only: its opacity never animates, so the
+     overlay's fade isn't multiplied by a second one. Scaled about the first screen; skipped when
+     the page opens at an anchor, where it would slide the content sideways. */
+  &:not([data-intro-skip]):not(:has(:target)) main {
+    transform-origin: 50% 50vh;
+    animation: intro-settle var(--intro-settle) var(--ease-out-strong) var(--intro-settle-delay)
+      backwards;
+  }
+
+  & header:not(main *) {
+    animation: intro-fade 400ms var(--ease-out-strong) var(--intro-header-delay) backwards;
+  }
+}
+
+html[data-intro-skip] {
+  & .intro {
+    opacity: 0;
+    visibility: hidden;
+  }
+  & main,
+  & header:not(main *) {
+    animation: none;
+  }
+}
+
+/* The glass surface the footer wordmark used to wear, for both themes. */
+.intro {
+  --intro-glass-light: var(--foreground);
+  --intro-rim: 26%;
+  --intro-drop: rgb(0 0 0 / 0.3);
+  [data-theme='light'] & {
+    --intro-glass-light: #fff;
+    --intro-rim: 55%;
+    --intro-drop: rgb(31 35 40 / 0.18);
+  }
+}
+.intro-word-text {
+  font-family: var(--font-sans);
+  font-size: 100px;
+  font-weight: 600;
+  letter-spacing: -2.5px;
+}
+.intro-stop-lit {
+  stop-color: color-mix(
+    in srgb,
+    var(--intro-glass-light) var(--intro-rim),
+    var(--subtle-foreground)
+  );
+}
+.intro-stop-base {
+  stop-color: var(--subtle-foreground);
+}
+.intro-stop-band {
+  stop-color: color-mix(in srgb, var(--intro-glass-light) 75%, transparent);
+}
+.intro-rim {
+  flood-color: color-mix(in srgb, var(--intro-glass-light) 18%, transparent);
+}
+.intro-drop {
+  flood-color: var(--intro-drop);
+}
+
+/* The band's square rect is centred on the origin. Its band (x + y = 2d) starts fully past the
+   lockup's upper-left corner and ends fully past its lower-right one (x + y = 766). */
+@keyframes intro-sweep {
+  from {
+    transform: translate(-60px, -60px);
+  }
+  to {
+    transform: translate(443px, 443px);
+  }
+}
+@keyframes intro-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes intro-gone {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes intro-lockup-out {
+  to {
+    transform: scale(1.04);
+  }
+}
+@keyframes intro-lockup-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-settle {
+  from {
+    transform: scale(1.025);
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}

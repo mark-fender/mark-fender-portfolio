@@ -9,7 +9,10 @@ import PortraitCard from './PortraitCard';
 
 // CSS starts the hero entrance before hydration.
 const RISE = 'animate-rise motion-reduce:animate-none';
-const at = (s: number): CSSProperties => ({ animationDelay: `${s}s` });
+// --intro-offset holds the entrance back while the intro loader plays (features/intro).
+const at = (s: number): CSSProperties => ({
+  animationDelay: `calc(var(--intro-offset, 0s) + ${s}s)`,
+});
 
 const HEADLINE_S = 0.08;
 const WORD_STAGGER_S = 0.06;

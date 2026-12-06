@@ -1,8 +1,19 @@
 import { test as base, expect } from '@playwright/test';
+import { INTRO_STORAGE_KEY } from '../src/features/intro/boot';
 
 // Every spec imports `test` from here: any console.error or uncaught page error
 // (hydration mismatches included) fails the test.
-export const test = base.extend<{ pageErrors: string[] }>({
+// The intro loader plays only in specs that opt in with test.use({ intro: true }).
+export const test = base.extend<{ pageErrors: string[]; intro: boolean; introPlayed: void }>({
+  intro: [false, { option: true }],
+  introPlayed: [
+    async ({ page, intro }, use) => {
+      if (!intro)
+        await page.addInitScript((key) => sessionStorage.setItem(key, '1'), INTRO_STORAGE_KEY);
+      await use();
+    },
+    { auto: true },
+  ],
   pageErrors: [
     async ({ page }, use) => {
       // Vercel Analytics / Speed Insights scripts only exist on Vercel; locally they 404.

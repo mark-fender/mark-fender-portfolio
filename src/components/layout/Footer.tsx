@@ -1,18 +1,16 @@
 import BackToTop from '@/components/layout/BackToTop';
 import LocalTime from '@/components/LocalTime';
 import type { Locale } from '@/lib/i18n';
-import { lightStyle } from '@/lib/utils';
 
 type Props = {
   name: string;
-  wordmark: string;
   city: string;
   timeZone: string;
   locale: Locale;
   backToTop: string;
 };
 
-const Footer = ({ name, wordmark, city, timeZone, locale, backToTop }: Props) => (
+const Footer = ({ name, city, timeZone, locale, backToTop }: Props) => (
   <footer className='mt-auto overflow-hidden border-t border-border'>
     <div className='page-container grid grid-cols-3 items-center gap-4 pt-6 pb-5 font-mono text-caption text-muted-foreground min-[920px]:pt-10 min-[920px]:pb-8 min-[920px]:text-label'>
       <span>
@@ -24,15 +22,6 @@ const Footer = ({ name, wordmark, city, timeZone, locale, backToTop }: Props) =>
       </span>
       <span className='justify-self-end'>
         <BackToTop label={backToTop} />
-      </span>
-    </div>
-    <div
-      aria-hidden
-      className='h-[0.78em] overflow-hidden text-center text-[clamp(64px,13.5vw,196px)] leading-none'>
-      <span
-        style={lightStyle('footer-wordmark')}
-        className='glass-text block font-semibold tracking-[-0.025em] whitespace-nowrap'>
-        {wordmark}
       </span>
     </div>
   </footer>
