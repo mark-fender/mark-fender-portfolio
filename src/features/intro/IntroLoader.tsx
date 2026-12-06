@@ -46,7 +46,7 @@ const IntroLoader = ({ wordmark }: { wordmark: string }) => (
         focusable='false'
         className='intro-lockup'>
         <defs>
-          {/* glass-text's lit surface, shared by logo and word so it reads as one object. */}
+          {/* The glass's lit surface, shared by logo and word so it reads as one object. */}
           <linearGradient
             id='intro-glass'
             gradientUnits='userSpaceOnUse'

@@ -20,7 +20,7 @@
   /* Text */
   --foreground: #ecede8; /* 12.3:1 on background */
   --muted-foreground: #a7adb5; /* 6.4:1 — secondary text, labels, metadata (4.9:1 on raised) */
-  --subtle-foreground: #5a616c; /* 2.3:1 — decorative only: unrevealed scroll text, footer wordmark */
+  --subtle-foreground: #5a616c; /* 2.3:1 — decorative only: unrevealed scroll text, the intro wordmark */
 
   /* Accent = an action or the "now / current" state. Nothing else. */
   --primary: #a3ae6a; /* 6.1:1 as text on background */

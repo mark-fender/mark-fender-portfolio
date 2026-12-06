@@ -94,3 +94,8 @@ test('language switch after the intro has no entrance delay', async ({ page }) =
   );
   for (const delay of running) expect(delay).toBeLessThan(1000);
 });
+
+test('footer has no wordmark', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('footer')).not.toContainText('markfender');
+});

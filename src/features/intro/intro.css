@@ -72,7 +72,7 @@ html[data-intro-skip] {
   }
 }
 
-/* glass-text's surface, for both themes. */
+/* The glass surface the footer wordmark used to wear, for both themes. */
 .intro {
   --intro-glass-light: var(--foreground);
   --intro-rim: 26%;

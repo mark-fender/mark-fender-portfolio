@@ -8,7 +8,7 @@ import { entry, fetchSingle, localized, shared, text } from './cms';
 // file, public/assets/photo.jpeg.
 export const site = {
   name: 'Marek Lipčák',
-  // Footer wordmark: the handle, so the name isn't repeated once more at the foot of the page.
+  // The intro loader's wordmark (features/intro): the handle, lit once on a session's first load.
   wordmark: 'markfender',
   url: 'https://www.markfender.dev/',
   role: 'Frontend Software Engineer',

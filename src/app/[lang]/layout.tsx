@@ -130,7 +130,6 @@ const RootLayout = async ({ children, params }: LayoutProps<'/[lang]'>) => {
           {children}
           <Footer
             name={site.name}
-            wordmark={site.wordmark}
             city={profile.city}
             timeZone={profile.timeZone}
             locale={locale}
