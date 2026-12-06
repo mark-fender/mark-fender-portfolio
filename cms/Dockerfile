@@ -1,5 +1,5 @@
 # Strapi for Render. The admin panel is built here, so the 512 MB runtime never has to build it.
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential python3 \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
@@ -9,7 +9,7 @@ COPY . .
 ENV NODE_ENV=production STRAPI_TELEMETRY_DISABLED=true
 RUN npm run build && npm prune --omit=dev
 
-FROM node:24-slim
+FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production STRAPI_TELEMETRY_DISABLED=true NODE_OPTIONS=--max-old-space-size=384
 COPY --from=build --chown=node:node /app ./
