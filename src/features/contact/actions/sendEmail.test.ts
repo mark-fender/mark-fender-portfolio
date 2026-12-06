@@ -13,6 +13,15 @@ vi.mock('resend', () => ({
 vi.mock('next/headers', () => ({
   headers: async () => requestHeaders,
 }));
+// Only used by the test that configures Redis; the rest count in memory.
+const upstashLimit = vi.hoisted(() => vi.fn());
+vi.mock('@upstash/redis', () => ({ Redis: class {} }));
+vi.mock('@upstash/ratelimit', () => ({
+  Ratelimit: class {
+    static slidingWindow = () => ({});
+    limit = upstashLimit;
+  },
+}));
 
 const { sendEmail } = await import('./sendEmail');
 
@@ -224,6 +233,29 @@ describe('sendEmail', () => {
       });
     }
     expect(send).toHaveBeenCalledTimes(3);
+  });
+
+  it('limits through Redis when configured, and refunds a failed delivery there', async () => {
+    vi.stubEnv('KV_REST_API_URL', 'https://example.upstash.io');
+    vi.stubEnv('KV_REST_API_TOKEN', 'token');
+    upstashLimit.mockReset().mockResolvedValue({ success: true });
+    send.mockRejectedValueOnce(new Error('down'));
+    expect(await sendEmail(form())).toEqual({
+      error: 'Failed to send email. Please try again later.',
+    });
+    const sendId = upstashLimit.mock.calls[1]?.[0];
+    expect(upstashLimit.mock.calls).toEqual([
+      [expect.stringMatching(/^contact:request:[\w-]{22}$/)],
+      [expect.stringMatching(/^contact:send:[\w-]{22}$/)],
+      [sendId, { rate: -1 }],
+    ]);
+    expect(upstashLimit.mock.calls.join()).not.toContain(ip);
+
+    upstashLimit.mockImplementation(async (id: string) => ({ success: !id.includes(':send:') }));
+    expect(await sendEmail(form())).toEqual({
+      error: 'Too many messages. Please try again later.',
+    });
+    expect(send).toHaveBeenCalledTimes(1);
   });
 
   it('still limits senders when no IP header is available', async () => {
