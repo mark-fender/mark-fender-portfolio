@@ -49,3 +49,48 @@ test('lockup fits at 320 px', async ({ page }) => {
   expect(box!.x).toBeGreaterThanOrEqual(0);
   expect(box!.x + box!.width).toBeLessThanOrEqual(320);
 });
+
+const delays = (selector: string) =>
+  `Array.from(document.querySelector(${JSON.stringify(selector)})?.getAnimations() ?? [], (a) => Number(a.effect?.getTiming().delay ?? 0))`;
+
+test('hero entrance waits for the intro', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const h1 = await page.evaluate<number[]>(delays('h1'));
+  const portrait = await page.evaluate<number[]>(delays('#home figure img'));
+  const contour = await page.evaluate<number[]>(delays('[data-contours] path'));
+  expect(Math.min(...h1)).toBeGreaterThanOrEqual(1150);
+  expect(Math.min(...portrait)).toBeGreaterThanOrEqual(1250);
+  expect(Math.min(...contour)).toBeGreaterThanOrEqual(1150);
+});
+
+test('skip starts the entrance at once', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Shift');
+  await expect(page.locator('html')).toHaveAttribute('data-intro-skip', '');
+  const allLit = () =>
+    page.evaluate(() => {
+      const h1 = document.querySelector('h1')!;
+      const color = getComputedStyle(h1).color;
+      return Array.from(h1.querySelectorAll('span')).every(
+        (s) => getComputedStyle(s).color === color,
+      );
+    });
+  // The last word finishes ~1.12 s after a skip; poll often so the 1.5 s bound is what's tested.
+  await expect.poll(allLit, { timeout: 1500, intervals: [100] }).toBe(true);
+});
+
+test('language switch after the intro has no entrance delay', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveAttribute('data-intro', { timeout: 6000 });
+  await page.getByRole('link', { name: /switch to Slovak/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'sk');
+  const running = await page.evaluate(() =>
+    document
+      .querySelector('h1')!
+      .getAnimations({ subtree: true })
+      .filter((a) => a.playState === 'running')
+      .map((a) => Number(a.effect?.getTiming().delay ?? 0)),
+  );
+  for (const delay of running) expect(delay).toBeLessThan(1000);
+});
