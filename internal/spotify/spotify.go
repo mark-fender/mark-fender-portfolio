@@ -15,6 +15,10 @@ import (
 	"time"
 )
 
+// CacheSeconds is how long one Spotify answer is reused, here and in the route's CDN headers,
+// so Spotify sees about two calls a minute however many people have the page open.
+const CacheSeconds = 30
+
 type Listening struct {
 	Title   string `json:"title"`
 	Artist  string `json:"artist"`
@@ -72,7 +76,7 @@ func (c *Client) Get(ctx context.Context) *Listening {
 		return nil
 	}
 	c.result = value
-	c.resultUntil = now.Add(30 * time.Second)
+	c.resultUntil = now.Add(CacheSeconds * time.Second)
 	if err != nil {
 		log.Printf("spotify: %v", err)
 	}

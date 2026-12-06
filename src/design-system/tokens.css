@@ -15,14 +15,12 @@
   --background: var(--surface-0);
   --card: var(--surface-1);
   --card-foreground: var(--foreground);
-  --popover: var(--surface-2);
-  --popover-foreground: var(--foreground);
   --surface-raised: var(--surface-2);
 
   /* Text */
   --foreground: #ecede8; /* 12.3:1 on background */
   --muted-foreground: #a7adb5; /* 6.4:1 — secondary text, labels, metadata (4.9:1 on raised) */
-  --subtle-foreground: #5a616c; /* 2.3:1 — decorative only: unrevealed scroll text, footer wordmark */
+  --subtle-foreground: #5a616c; /* 2.3:1 — decorative only: unrevealed scroll text, the intro wordmark */
 
   /* Accent = an action or the "now / current" state. Nothing else. */
   --primary: #a3ae6a; /* 6.1:1 as text on background */
@@ -66,7 +64,6 @@
 
   --background: var(--surface-0);
   --card: var(--surface-1);
-  --popover: var(--surface-1);
   --surface-raised: var(--surface-2);
 
   --foreground: #1f2328; /* 14.0:1 */
@@ -110,13 +107,10 @@
 
 /* ---------- Tailwind theme mapping ---------- */
 @theme inline {
-  /* colours → bg-background, text-muted-foreground, border-border, ring-ring, ... */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
   --color-surface-raised: var(--surface-raised);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -137,8 +131,9 @@
   --color-syntax-keyword: var(--syntax-keyword);
 
   /* fonts — set by next/font variables in layout.tsx */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  /* Metadata and labels share the same proportional family as the body. */
+  --font-mono: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
 
   --shadow-card: var(--shadow-card);
   --shadow-overlay: var(--shadow-overlay);
@@ -148,7 +143,7 @@
   /* Type utilities bundle size, line height, tracking and weight. text-caption is the 12px floor. */
   --text-display: clamp(2.5rem, 6.2vw, 5.5rem); /* hero headline, contact headline */
   --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.025em; /* Inter at opsz 32 is drawn tight already */
+  --text-display--letter-spacing: -0.025em;
   --text-display--font-weight: 600;
 
   --text-section: clamp(2.25rem, 4vw, 3.25rem); /* section h2 */
@@ -191,7 +186,7 @@
 
   /* Layout */
   --container-content: 75rem; /* 1200px max content width, 24px gutters */
-  /* Inter's wide "0" makes 54ch roughly 72 characters per line. */
+  /* Keep prose within a comfortable reading measure. */
   --container-measure: 54ch;
 
   /* Fluid section rhythm: pt-section-top, pb-section, mb-section-head. */
@@ -208,6 +203,20 @@
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 
+  /* Intro loader (features/intro), from page start. The boot script's cleanup (5 s) waits for all of it;
+     boot.ts mirrors --intro-hero-delay and the hand-off end (exit-delay + exit). */
+  --intro-sweep: 900ms;
+  --intro-sweep-delay: 100ms;
+  --intro-word: 500ms;
+  --intro-word-delay: 350ms;
+  --intro-exit: 600ms;
+  --intro-exit-delay: 1050ms;
+  --intro-settle: 900ms;
+  --intro-settle-delay: 1000ms;
+  --intro-hero-delay: 1150ms; /* the hero entrance's --intro-offset while the intro plays */
+  --intro-header-delay: 1450ms;
+  --intro-skip: 200ms;
+
   --animate-contour-sway: contour-sway 30s ease-in-out infinite alternate;
   --animate-contour-breathe: contour-breathe 8s ease-in-out infinite;
   --animate-now-ring: now-ring 2.4s var(--ease-out-strong) infinite;
@@ -219,7 +228,6 @@
   --animate-rise: rise var(--transition-duration-enter) var(--ease-out-strong) both;
   --animate-develop: develop 1.5s var(--ease-out-strong) backwards; /* backwards: the resting filter stays the element's own */
 
-  /* Keep headline words inline and visible so the full headline remains one LCP candidate. */
   @keyframes lift {
     from {
       transform: translateY(0.3em);

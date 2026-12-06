@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../design-system/tokens.css';
+@import '../features/intro/intro.css';
 @import 'tw-animate-css';
 
 @utility page-container {
@@ -63,8 +64,8 @@
       inset calc(var(--glass-x) * -1) calc(var(--glass-y) * -1) 0 var(--glass-far, transparent),
       inset 0 0 0 var(--glass-border) var(--glass-edge);
     transition:
-      --glass-rim 240ms var(--ease-out-strong),
-      --glass-edge 240ms var(--ease-out-strong);
+      --glass-rim var(--transition-duration-base) var(--ease-out-strong),
+      --glass-edge var(--transition-duration-base) var(--ease-out-strong);
   }
 }
 @utility glass-hover {
@@ -81,7 +82,7 @@
       var(--glass-hover-sheen, transparent),
       transparent 60%
     );
-    transition: opacity 240ms var(--ease-out-strong);
+    transition: opacity var(--transition-duration-base) var(--ease-out-strong);
   }
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -96,40 +97,12 @@
     }
   }
 }
-@utility glass-text {
-  --glass-light: var(--foreground);
-  --glass-rim: 26%;
-  --glass-text-lit: color-mix(
-    in srgb,
-    var(--glass-light) var(--glass-rim),
-    var(--subtle-foreground)
-  );
-  color: var(--subtle-foreground);
-  transition: --glass-rim 400ms var(--ease-out-strong);
-  [data-theme='light'] & {
-    --glass-light: #fff;
-    --glass-rim: 55%;
-  }
-  @supports (background-clip: text) or (-webkit-background-clip: text) {
-    color: transparent;
-    background-image: linear-gradient(
-      var(--light-angle, 160deg),
-      var(--glass-text-lit, var(--subtle-foreground)),
-      var(--subtle-foreground) 45%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      --glass-rim: 48%;
-    }
-    [data-theme='light'] &:hover {
-      --glass-rim: 85%;
-    }
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
-
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 200ms;

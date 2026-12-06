@@ -1,17 +1,16 @@
 'use client';
-import { type FormEvent, useEffect, useRef, useState, useTransition } from 'react';
+import { type FormEvent, useReducer, useRef, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
-import { toast } from 'sonner';
 import { type ContactField, sendEmail } from './actions/sendEmail';
+import { atLeast, isBusy, sendReducer } from './sendState';
 import SubmitButton from './SubmitButton';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { UiCopy } from '@/content/ui';
+import { SEND_SPINNER_MIN_MS } from '@/design-system/motion';
 import type { Locale } from '@/lib/i18n';
 import { EMAIL_MAX_LENGTH, MESSAGE_MAX_LENGTH, NAME_MAX_LENGTH } from '@/lib/validation';
-
-const COOLDOWN_MS = 60_000;
 
 const ErrorText = ({ id, children }: { id?: string; children: string }) => (
   <span id={id} className='flex items-start gap-1.5 text-ui text-foreground'>
@@ -26,20 +25,12 @@ const FieldError = ({ name, error }: { name: ContactField; error?: string }) =>
 type Props = { locale: Locale; copy: UiCopy['contact']['form'] };
 
 const ContactForm = ({ locale, copy }: Props) => {
-  const [pending, startTransition] = useTransition();
+  const [status, dispatch] = useReducer(sendReducer, 'idle');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<Partial<Record<ContactField, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
   // The browser fires `invalid` once per bad field on submit; only the first takes focus.
   const focusedInvalid = useRef(false);
-
-  // Client cooldown after a send; the server limiter is the real guard.
-  useEffect(() => {
-    if (!sent) return;
-    const id = setTimeout(() => setSent(false), COOLDOWN_MS);
-    return () => clearTimeout(id);
-  }, [sent]);
 
   // Localized errors replace the native bubble; cancelling it also requires restoring focus.
   const onInvalid = (e: FormEvent<HTMLFormElement>) => {
@@ -61,35 +52,37 @@ const ContactForm = ({ locale, copy }: Props) => {
   const onInput = (e: FormEvent<HTMLFormElement>) => {
     const { name } = e.target as HTMLInputElement;
     if (name in errors) setErrors((prev) => ({ ...prev, [name]: undefined }));
+    dispatch({ type: 'edit' });
   };
 
   // onSubmit, not `action`: React resets a form after an action, which would wipe the text on failure.
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  // The browser only fires submit once every field is valid, so field errors never reach `sending`.
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (pending || sent) return;
+    if (isBusy(status)) return;
     const form = e.currentTarget;
+    const data = new FormData(form);
     setFormError(null);
-    startTransition(async () => {
-      let result: Awaited<ReturnType<typeof sendEmail>>;
-      try {
-        result = await sendEmail(new FormData(form));
-      } catch {
-        setFormError(copy.offline);
-        return;
-      }
-      const { error, field } = result;
-      if (error && field) {
-        setErrors((prev) => ({ ...prev, [field]: error }));
-        const input = form.elements.namedItem(field);
-        if (input instanceof HTMLElement) input.focus();
-        return;
-      }
-      if (error) return setFormError(error);
-      toast.success(copy.success);
-      form.reset();
-      setMessage('');
-      setSent(true);
-    });
+    dispatch({ type: 'submit' });
+    let result: Awaited<ReturnType<typeof sendEmail>>;
+    try {
+      result = await atLeast(sendEmail(data), SEND_SPINNER_MIN_MS);
+    } catch {
+      setFormError(copy.offline);
+      return dispatch({ type: 'failure' });
+    }
+    const { error, field } = result;
+    if (error) {
+      dispatch({ type: 'failure' });
+      if (!field) return setFormError(error);
+      setErrors((prev) => ({ ...prev, [field]: error }));
+      const input = form.elements.namedItem(field);
+      if (input instanceof HTMLElement) input.focus();
+      return;
+    }
+    form.reset();
+    setMessage('');
+    dispatch({ type: 'success' });
   };
 
   const field = (name: ContactField, describedBy?: string) => {
@@ -98,6 +91,8 @@ const ContactForm = ({ locale, copy }: Props) => {
       id: name,
       name,
       required: true,
+      // Locked while sending: a successful send resets the form, which would drop anything typed now.
+      readOnly: status === 'sending',
       'aria-invalid': errors[name] ? true : undefined,
       'aria-describedby': ids || undefined,
     };
@@ -110,11 +105,7 @@ const ContactForm = ({ locale, copy }: Props) => {
       onSubmit={onSubmit}
       onInvalid={onInvalid}
       onInput={onInput}
-      aria-describedby='contact-required'
       className='flex flex-col gap-3.5 min-[920px]:gap-5'>
-      <p id='contact-required' className='text-label text-muted-foreground'>
-        {copy.requiredHint}
-      </p>
       <input name='website' tabIndex={-1} autoComplete='off' className='hidden' />
       <input type='hidden' name='locale' value={locale} />
       <div className='flex flex-col gap-3.5 min-[920px]:flex-row min-[920px]:flex-wrap min-[920px]:gap-4'>
@@ -154,9 +145,14 @@ const ContactForm = ({ locale, copy }: Props) => {
         />
         <FieldError name='message' error={errors.message} />
       </div>
-      {/* Always in the page, so assistive tech is already listening when a message lands in it. */}
+      {/* Always in the page, so assistive tech is already listening when a message lands in it.
+          Errors interrupt; the success, which the button's label change doesn't announce
+          reliably, is spoken politely. */}
       <p role='alert' className='empty:hidden'>
         {formError && <ErrorText>{formError}</ErrorText>}
+      </p>
+      <p role='status' className='sr-only'>
+        {status === 'sent' && copy.success}
       </p>
       <div className='flex flex-wrap items-center justify-between gap-4'>
         <span
@@ -164,11 +160,7 @@ const ContactForm = ({ locale, copy }: Props) => {
           className='font-mono text-caption text-muted-foreground tabular-nums'>
           {message.length} / {MESSAGE_MAX_LENGTH}
         </span>
-        <SubmitButton
-          pending={pending}
-          disabled={sent}
-          label={pending ? copy.sending : sent ? copy.sent : copy.send}
-        />
+        <SubmitButton status={status} copy={copy} />
       </div>
     </form>
   );

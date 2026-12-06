@@ -8,7 +8,7 @@ import { ProjectsSection } from '@/features/projects';
 import { SkillsSection } from '@/features/skills';
 import { TravelSection } from '@/features/travel';
 import { UntangleSection } from '@/features/untangle';
-import { defaultLocale, isLocale, type Locale } from '@/lib/i18n';
+import { toLocale, type Locale } from '@/lib/i18n';
 
 // Tenure and the footer year are computed on the server; rebuild daily so they stay current.
 export const revalidate = 86400;
@@ -24,8 +24,7 @@ const sectionComponents: Record<SectionId, ComponentType<{ locale: Locale }>> = 
 };
 
 const Home = async ({ params }: PageProps<'/[lang]'>) => {
-  const { lang } = await params;
-  const locale = isLocale(lang) ? lang : defaultLocale;
+  const locale = toLocale((await params).lang);
   return (
     <main id='main' tabIndex={-1} className='flex flex-col overflow-x-clip'>
       <Hero locale={locale} />

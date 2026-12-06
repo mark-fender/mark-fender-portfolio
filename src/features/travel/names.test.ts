@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { visited } from '@/content/travel';
+import { getVisited } from '@/content/travel';
 import { countryNames, type CountryCode } from './data/countries';
-import { placeName } from './names';
+import { isCountryCode, placeName } from './names';
 
 const codes = Object.keys(countryNames) as CountryCode[];
 
@@ -11,7 +11,8 @@ describe('placeName', () => {
     expect(placeName('SK', 'en')).toBe(countryNames.SK);
   });
 
-  it('names the visited places in Slovak', () => {
+  it('names the visited places in Slovak', async () => {
+    const visited = (await getVisited()).filter(isCountryCode);
     expect(visited.map((code) => placeName(code, 'sk'))).toEqual([
       'Island',
       'Portugalsko',
@@ -47,5 +48,15 @@ describe('placeName', () => {
     } finally {
       of.mockRestore();
     }
+  });
+});
+
+describe('isCountryCode', () => {
+  it('knows the codes on the map, and only those', () => {
+    expect(isCountryCode('SK')).toBe(true);
+    expect(isCountryCode('GB-ENG')).toBe(true);
+    expect(isCountryCode('GB')).toBe(false);
+    expect(isCountryCode('XX')).toBe(false);
+    expect(isCountryCode('toString')).toBe(false);
   });
 });

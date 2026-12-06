@@ -67,7 +67,7 @@ test('pointing at a visited country announces its name', async ({ page, isMobile
   if (isMobile) await globe.tap({ position });
   else await globe.hover({ position });
   const announcement = page.locator('#travel [aria-live="polite"]');
-  await expect(announcement).toHaveText('Slovakia, visited');
+  await expect(announcement).toHaveText('Slovakia');
   if (!isMobile) {
     await page.mouse.move(0, 0);
     await expect(announcement).toBeEmpty();

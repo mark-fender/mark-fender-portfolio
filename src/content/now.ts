@@ -1,75 +1,61 @@
-import type { Localized } from '@/lib/i18n';
+import { cache } from 'react';
+import { z } from 'zod';
+import { defaultLocale, locales, type Locale, type Localized } from '@/lib/i18n';
+import { entry, fail, fetchSingle, localized, shared, text } from './cms';
 
-export const nowItems: readonly {
-  id: 'learning' | 'reading' | 'listening';
-  label: Localized;
-  value: Localized;
-  href?: string;
-}[] = [
-  {
-    id: 'learning',
-    label: { en: 'Learning', sk: 'Učím sa' },
-    value: {
-      en: 'Backend development, Node.js and Go',
-      sk: 'Backendový vývoj, Node.js a Go',
-    },
-  },
-  {
-    id: 'reading',
-    label: { en: 'Reading', sk: 'Čítam' },
-    // The book is the English edition, so its title stays in English.
-    value: {
-      en: 'Seven and a Half Lessons About the Brain, Lisa Feldman Barrett',
-      sk: 'Seven and a Half Lessons About the Brain, Lisa Feldman Barrett',
-    },
-    href: 'https://www.goodreads.com/book/show/50535801-seven-and-a-half-lessons-about-the-brain',
-  },
-  {
-    id: 'listening',
-    label: { en: 'Listening', sk: 'Počúvam' },
-    value: { en: 'Portugal. The Man', sk: 'Portugal. The Man' },
-  },
-];
+export const nowIds = ['learning', 'reading', 'listening'] as const;
+export type NowId = (typeof nowIds)[number];
 
-export const nowUpdated: Localized = { en: 'Nov 2026', sk: 'nov 2026' };
+export type NowItem = { id: NowId; label: Localized; value: Localized; href?: string };
 
-export const listening = { lastPlayed: { en: 'last played', sk: 'naposledy hrané' } } as const;
+// The Now card. The photos beside it are static: see photos.ts.
+export type NowCard = { items: readonly NowItem[]; updated: Localized };
 
-// focus keeps the subject in frame when mobile tiles crop a photo.
-export const photos: readonly {
-  src: string;
-  alt: Localized;
-  caption: Localized;
-  focus: string;
-}[] = [
-  {
-    src: '/assets/off-the-clock/basalt-canyon.jpg',
-    alt: {
-      en: 'A person standing on basalt columns beside a turquoise river in a narrow canyon',
-      sk: 'Človek stojaci na čadičových stĺpoch pri tyrkysovej rieke v úzkom kaňone',
-    },
-    caption: { en: 'Stuðlagil, Iceland', sk: 'Stuðlagil, Island' },
-    focus: '50% 75%',
-  },
-  {
-    src: '/assets/off-the-clock/moss-canyon.jpg',
-    alt: {
-      en: 'Moss-covered canyon walls with a thin waterfall falling from a cliff',
-      sk: 'Steny kaňonu porastené machom a tenký vodopád padajúci z útesu',
-    },
-    caption: { en: 'Múlagljúfur, Iceland', sk: 'Múlagljúfur, Island' },
-    focus: '60% 50%',
-  },
-  {
-    src: '/assets/off-the-clock/boardwalk-stairs.jpg',
-    alt: {
-      en: 'A person with a backpack walking down a long wooden staircase into a dry valley',
-      sk: 'Človek s batohom schádzajúci po dlhom drevenom schodisku do suchého údolia',
-    },
-    caption: {
-      en: 'Passadiços Barranco do Demo, Portugal',
-      sk: 'Passadiços Barranco do Demo, Portugalsko',
-    },
-    focus: '50% 45%',
-  },
-];
+const schema = entry.extend({
+  items: z.array(
+    z.object({
+      key: z.enum(nowIds),
+      label: text,
+      value: text,
+      href: z.url({ protocol: /^https$/ }).nullable(),
+    }),
+  ),
+  updated: z.iso.date(),
+});
+
+// "Nov 2026" and "nov 2026": the month and year are formatted apart, since Slovak's short
+// month-and-year format is "11/2026".
+export const formatUpdated = (date: string, locale: Locale) => {
+  const day = new Date(`${date}T00:00:00Z`);
+  const month = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(day);
+  return `${month} ${day.getUTCFullYear()}`;
+};
+
+export const getNowCard = cache(async (): Promise<NowCard> => {
+  const card = await fetchSingle('off-the-clock', schema);
+  const { items, updated } = shared(card);
+
+  // The keys and links are taken from the default language; a translation must keep the keys.
+  const problems: string[] = [];
+  for (const locale of locales) {
+    const keys = card[locale].items.map((i) => i.key).join(', ');
+    if (keys !== items.map((i) => i.key).join(', '))
+      problems.push(`The Now items in ${locale} (${keys}) differ from ${defaultLocale}.`);
+  }
+  const ids = items.map((i) => i.key);
+  for (const id of new Set(ids.filter((k, i) => ids.indexOf(k) !== i)))
+    problems.push(`The Now item ${id} appears more than once.`);
+  fail('off the clock card', problems);
+
+  return {
+    items: items.map(({ key, href }, i): NowItem => ({
+      id: key,
+      label: localized(card, (c) => c.items[i]!.label),
+      value: localized(card, (c) => c.items[i]!.value),
+      ...(href && { href }),
+    })),
+    updated: Object.fromEntries(
+      locales.map((locale) => [locale, formatUpdated(updated, locale)]),
+    ) as Localized,
+  };
+});

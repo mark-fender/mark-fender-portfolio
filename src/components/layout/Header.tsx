@@ -22,7 +22,7 @@ export type HeaderCopy = {
 
 type Props = {
   links: readonly { name: string; hash: string }[];
-  spy: readonly { id: string; nav: string }[];
+  spy: readonly string[];
   locale: Locale;
   copy: HeaderCopy;
 };

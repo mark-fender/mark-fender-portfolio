@@ -1,12 +1,13 @@
 import * as m from 'motion/react-client';
 import Image from 'next/image';
 import RevealHeading from '@/components/motion/RevealHeading';
-import NewTabCue from '@/components/NewTabCue';
+import ExternalLink from '@/components/ExternalLink';
 import Section from '@/components/section/Section';
 import HoverUnderline from '@/components/HoverUnderline';
 import SurfaceCard from '@/components/SurfaceCard';
-import { sectionHeader } from '@/content/nav';
-import { listening, nowItems, nowUpdated, photos } from '@/content/now';
+import { sectionLabel } from '@/content/nav';
+import { getNowCard } from '@/content/now';
+import { photos } from '@/content/photos';
 import { ui } from '@/content/ui';
 import { delayed, duration, ease, inView, variants } from '@/design-system/motion';
 import type { Locale } from '@/lib/i18n';
@@ -63,13 +64,13 @@ const photoIn = (i: number) => {
   };
 };
 
-const OffTheClock = ({ locale }: { locale: Locale }) => {
-  const header = sectionHeader('off-the-clock', locale);
+const OffTheClock = async ({ locale }: { locale: Locale }) => {
   const copy = ui[locale].offTheClock;
+  const { items: nowItems, updated: nowUpdated } = await getNowCard();
   return (
     <Section id='off-the-clock'>
       <div className='mb-3.5 flex flex-col gap-3.5 min-[920px]:mb-10 min-[920px]:gap-5'>
-        <RevealHeading className='text-section' text={header.label} />
+        <RevealHeading className='text-section' text={sectionLabel('off-the-clock', locale)} />
         <m.p
           initial='hidden'
           whileInView='show'
@@ -112,18 +113,17 @@ const OffTheClock = ({ locale }: { locale: Locale }) => {
                         locale={locale}
                         newTabLabel={ui[locale].newTab}
                         fallback={value[locale]}
-                        lastPlayedLabel={listening.lastPlayed[locale]}
+                        lastPlayedLabel={copy.lastPlayed}
                       />
                     ) : href ? (
-                      <a
+                      <ExternalLink
                         href={href}
-                        target='_blank'
-                        rel='noopener noreferrer'
+                        locale={locale}
+                        newTab={ui[locale].newTab}
                         className='group inline-flex min-w-0 flex-col gap-0.5'>
                         <span>{value[locale]}</span>
-                        <NewTabCue locale={locale} text={ui[locale].newTab} />
                         <HoverUnderline />
-                      </a>
+                      </ExternalLink>
                     ) : (
                       value[locale]
                     )}
@@ -133,19 +133,21 @@ const OffTheClock = ({ locale }: { locale: Locale }) => {
             </dl>
           </SurfaceCard>
         </m.div>
-        <div
+        {/* Reveal is driven by the strip, not each card: on mobile the off-screen
+            cards would otherwise sit at their hidden offset until swiped to. */}
+        <m.div
+          initial='hidden'
+          whileInView='show'
+          viewport={inView}
           role='region'
           aria-label={copy.photos}
           tabIndex={0}
-          className='flex min-w-0 flex-[2_1_620px] gap-2.5 overflow-x-auto max-[920px]:snap-x max-[920px]:snap-mandatory min-[920px]:grid min-[920px]:grid-cols-3 min-[920px]:gap-4 min-[920px]:overflow-visible'>
+          className='flex min-w-0 flex-[2_1_620px] gap-2.5 overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-none max-[920px]:-my-1 max-[920px]:py-1 max-[920px]:snap-x max-[920px]:snap-mandatory min-[920px]:grid min-[920px]:grid-cols-3 min-[920px]:gap-4 min-[920px]:overflow-visible'>
           {photos.map(({ src, alt, caption, focus }, i) => {
             const enter = photoIn(i);
             return (
               <m.div
                 key={src}
-                initial='hidden'
-                whileInView='show'
-                viewport={inView}
                 variants={enter.card}
                 className='flex min-h-55 w-[70%] shrink-0 snap-start min-[920px]:min-h-85 min-[920px]:w-auto'>
                 <SurfaceCard interactive className='flex flex-1 rounded-xl bg-surface-raised p-2.5'>
@@ -172,7 +174,7 @@ const OffTheClock = ({ locale }: { locale: Locale }) => {
               </m.div>
             );
           })}
-        </div>
+        </m.div>
       </div>
     </Section>
   );

@@ -51,7 +51,7 @@ const PortraitCard = ({ alt, children, className }: Props) => {
             height={800}
             preload
             sizes='(max-width: 452px) 100vw, 420px'
-            className='aspect-4/5 w-full animate-develop object-cover object-[50%_28%] saturate-[.7] contrast-[1.04] [animation-delay:0.1s] motion-reduce:animate-none'
+            className='aspect-4/5 w-full animate-develop object-cover object-[50%_28%] saturate-[.7] contrast-[1.04] [animation-delay:calc(var(--intro-offset,0s)+0.1s)] motion-reduce:animate-none'
           />
         </div>
         <figcaption className='px-2 pt-3.5 pb-1'>{children}</figcaption>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { roles } from '@/content/experience';
+import { getRoles } from '@/content/experience';
 import { formatRange, formatTenure, monthsIn } from './duration';
 
 const now = new Date('2026-11-14T12:00:00Z');
@@ -21,16 +21,18 @@ describe('monthsIn', () => {
 
 describe('formatTenure', () => {
   it('writes years and months, leaving out a zero part', () => {
-    expect(formatTenure({ year: 2023, month: 5 }, null, 'en', now)).toBe('3 yrs 7 mos');
-    expect(formatTenure({ year: 2022, month: 11 }, { year: 2023, month: 4 }, 'en')).toBe('6 mos');
+    expect(formatTenure({ year: 2023, month: 5 }, null, 'en', now)).toBe('3 years 7 months');
+    expect(formatTenure({ year: 2022, month: 11 }, { year: 2023, month: 4 }, 'en')).toBe(
+      '6 months',
+    );
     expect(formatTenure({ year: 2018, month: 9 }, { year: 2022, month: 10 }, 'en')).toBe(
-      '4 yrs 2 mos',
+      '4 years 2 months',
     );
     expect(formatTenure({ year: 2017, month: 9 }, { year: 2018, month: 9 }, 'en')).toBe(
-      '1 yr 1 mo',
+      '1 year 1 month',
     );
-    expect(formatTenure({ year: 2024, month: 3 }, { year: 2024, month: 3 }, 'en')).toBe('1 mo');
-    expect(formatTenure({ year: 2024, month: 1 }, { year: 2024, month: 12 }, 'en')).toBe('1 yr');
+    expect(formatTenure({ year: 2024, month: 3 }, { year: 2024, month: 3 }, 'en')).toBe('1 month');
+    expect(formatTenure({ year: 2024, month: 1 }, { year: 2024, month: 12 }, 'en')).toBe('1 year');
   });
 
   it('uses all three Slovak plural forms', () => {
@@ -48,8 +50,8 @@ describe('formatTenure', () => {
 });
 
 describe('formatRange', () => {
-  it('uses short months and plain words', () => {
-    expect(roles.map((r) => formatRange(r.from, r.to, 'en'))).toEqual([
+  it('uses short months and plain words', async () => {
+    expect((await getRoles()).map((r) => formatRange(r.from, r.to, 'en'))).toEqual([
       'Sep 2017 to Sep 2018',
       'Sep 2018 to Oct 2022',
       'Nov 2022 to Apr 2023',

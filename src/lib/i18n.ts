@@ -9,6 +9,8 @@ export type Localized<T = string> = Record<Locale, T>;
 export const isLocale = (value: unknown): value is Locale =>
   typeof value === 'string' && (locales as readonly string[]).includes(value);
 
+export const toLocale = (value: unknown): Locale => (isLocale(value) ? value : defaultLocale);
+
 export const localePath = (locale: Locale) => (locale === defaultLocale ? '/' : `/${locale}`);
 
 export const otherLocale = (locale: Locale): Locale => (locale === 'en' ? 'sk' : 'en');

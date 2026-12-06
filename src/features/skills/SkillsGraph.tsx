@@ -62,38 +62,30 @@ const grow = (axis: 'down' | 'right'): Variants => ({
 const nodeEnds =
   'before:absolute before:size-[7px] before:rounded-full before:border before:border-input before:bg-background after:absolute after:size-[7px] after:rounded-full after:border after:border-input after:bg-background';
 
-type Timing = { play: boolean; delay: number | undefined };
+type Axis = 'down' | 'right';
+const GROW: Record<Axis, Variants> = { down: grow('down'), right: grow('right') };
+const CONNECTOR: Record<Axis, [line: string, ends: string]> = {
+  down: [
+    'absolute top-full left-1/2 -z-10 h-(--skills-gap) w-px bg-input',
+    'before:-top-[3.5px] before:-left-[3px] after:-bottom-[3.5px] after:-left-[3px]',
+  ],
+  right: [
+    'absolute top-1/2 left-full -z-10 hidden w-(--skills-gap) border-t border-dashed border-input @min-[860px]:block',
+    'before:-top-[4px] before:-left-[3.5px] after:-top-[4px] after:-right-[3.5px]',
+  ],
+};
 
-const Down = ({ play, delay, className }: Timing & { className?: string }) =>
+type ConnectorProps = { axis: Axis; play: boolean; delay: number | undefined; className?: string };
+
+const Connector = ({ axis, play, delay, className }: ConnectorProps) =>
   delay === undefined ? null : (
     <motion.span
       aria-hidden
       custom={delay}
-      variants={grow('down')}
+      variants={GROW[axis]}
       initial='hidden'
       animate={play ? 'show' : 'hidden'}
-      className={cn(
-        'absolute top-full left-1/2 -z-10 h-(--skills-gap) w-px bg-input',
-        nodeEnds,
-        'before:-top-[3.5px] before:-left-[3px] after:-bottom-[3.5px] after:-left-[3px]',
-        className,
-      )}
-    />
-  );
-
-const ToRail = ({ play, delay }: Timing) =>
-  delay === undefined ? null : (
-    <motion.span
-      aria-hidden
-      custom={delay}
-      variants={grow('right')}
-      initial='hidden'
-      animate={play ? 'show' : 'hidden'}
-      className={cn(
-        'absolute top-1/2 left-full -z-10 hidden w-(--skills-gap) border-t border-dashed border-input @min-[860px]:block',
-        nodeEnds,
-        'before:-top-[4px] before:-left-[3.5px] after:-top-[4px] after:-right-[3.5px]',
-      )}
+      className={cn(CONNECTOR[axis][0], nodeEnds, CONNECTOR[axis][1], className)}
     />
   );
 
@@ -192,12 +184,13 @@ const SkillCard = ({
         {group.chips}
       </motion.div>
       {tooling && <DrawnBorder play={play} delay={delay} />}
-      <Down
+      <Connector
+        axis='down'
         play={play}
         delay={down}
         className={group.id === 'languages' ? '@min-[860px]:hidden' : undefined}
       />
-      <ToRail play={play} delay={rail} />
+      <Connector axis='right' play={play} delay={rail} />
     </div>
   );
 };

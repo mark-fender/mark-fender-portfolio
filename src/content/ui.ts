@@ -12,7 +12,6 @@ const en = {
     skip: 'Skip to content',
   },
   footer: { backToTop: 'Back to top' },
-  notifications: 'Notifications',
   newTab: 'opens in a new tab',
   hero: {
     viewProjects: 'View projects',
@@ -29,14 +28,12 @@ const en = {
     tabs: 'Roles, oldest first',
     range: '{from} to {to}',
     present: 'present',
-    years: { one: 'yr', other: 'yrs' } as PluralForms,
-    months: { one: 'mo', other: 'mos' } as PluralForms,
+    years: { one: 'year', other: 'years' } as PluralForms,
+    months: { one: 'month', other: 'months' } as PluralForms,
   },
   projects: {
     heading: 'Projects',
     current: 'current',
-    readMore: 'Read more',
-    showLess: 'Show less',
   },
   skills: { heading: 'Skills' },
   game: {
@@ -74,7 +71,6 @@ const en = {
     globe: {
       label:
         'Globe of the countries I have visited. Drag, or use the arrow keys, to turn it. Pinch to zoom.',
-      visited: '{name}, visited',
       zoom: 'Zoom',
       zoomOut: 'Zoom out',
       zoomIn: 'Zoom in',
@@ -85,6 +81,7 @@ const en = {
       "I'm happiest outdoors, ideally somewhere with mountains and no plans, and I'll take the long way round if there's something new to see. At home it's music, coffee and whatever idea I'm trying out at the moment.",
     now: 'Now',
     photos: 'Photos',
+    lastPlayed: 'last played',
   },
   contact: {
     heading: "Let's talk about working together",
@@ -99,7 +96,6 @@ const en = {
       messagePlaceholder: 'Tell me about your project',
       send: 'Send message',
       sending: 'Sending…',
-      requiredHint: 'All fields are required.',
       offline:
         "The message didn't go out. Check your connection and try again; your text is still here.",
       sent: 'Sent',
@@ -132,7 +128,6 @@ const sk: UiCopy = {
     skip: 'Preskočiť na obsah',
   },
   footer: { backToTop: 'Späť hore' },
-  notifications: 'Upozornenia',
   newTab: 'otvorí sa na novej karte',
   hero: {
     viewProjects: 'Pozrieť projekty',
@@ -155,8 +150,6 @@ const sk: UiCopy = {
   projects: {
     heading: 'Projekty',
     current: 'aktuálne',
-    readMore: 'Čítať ďalej',
-    showLess: 'Zobraziť menej',
   },
   skills: { heading: 'Zručnosti' },
   game: {
@@ -198,8 +191,6 @@ const sk: UiCopy = {
     globe: {
       label:
         'Glóbus s krajinami, ktoré som navštívil. Otočíte ho potiahnutím alebo šípkami. Priblížite ho roztiahnutím prstov.',
-      // Not an adjective: it would have to agree with each country's gender (Island is masculine).
-      visited: '{name}, navštívené',
       zoom: 'Priblíženie',
       zoomOut: 'Oddialiť',
       zoomIn: 'Priblížiť',
@@ -210,6 +201,7 @@ const sk: UiCopy = {
       'Najlepšie mi je vonku, ideálne niekde pri horách a bez plánu, a keď je čo nové vidieť, rád pôjdem dlhšou cestou. Doma je to hudba, káva a vždy nejaký nový nápad, ktorý práve skúšam.',
     now: 'Teraz',
     photos: 'Fotky',
+    lastPlayed: 'naposledy hrané',
   },
   contact: {
     heading: 'Poďme sa porozprávať o spolupráci',
@@ -224,7 +216,6 @@ const sk: UiCopy = {
       messagePlaceholder: 'Napíšte mi o svojom projekte',
       send: 'Odoslať správu',
       sending: 'Odosiela sa…',
-      requiredHint: 'Všetky polia sú povinné.',
       offline: 'Správa sa neodoslala. Skontrolujte pripojenie a skúste to znova, text vám zostal.',
       sent: 'Odoslané',
       success: 'Správa je odoslaná. Odpoviem vám e-mailom.',

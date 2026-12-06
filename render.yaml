@@ -1,0 +1,43 @@
+# Render Blueprint for the Strapi CMS in cms/. Free plan: it sleeps when idle and wakes on the
+# next request (about a minute); the site only calls it at build time and after a publish.
+# The site's images are static files in its repository, so the CMS needs no media storage.
+# Secrets marked `sync: false` are entered once in the Render dashboard, never committed.
+services:
+  - type: web
+    name: markfender-cms
+    runtime: docker
+    plan: free
+    region: frankfurt
+    # Dockerfile path and build context default to ./Dockerfile and rootDir.
+    rootDir: cms
+    healthCheckPath: /_health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: IS_PROXIED
+        value: 'true'
+      - key: PUBLIC_URL
+        sync: false
+      - key: APP_KEYS
+        generateValue: true
+      - key: API_TOKEN_SALT
+        generateValue: true
+      - key: ADMIN_JWT_SECRET
+        generateValue: true
+      - key: TRANSFER_TOKEN_SALT
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: DATABASE_CLIENT
+        value: postgres
+      # Neon's direct string, used for Strapi's migrations and sessions. DATABASE_URL (pooled) is
+      # the fallback when it is empty.
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: 'true'

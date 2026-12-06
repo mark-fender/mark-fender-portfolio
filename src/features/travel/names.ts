@@ -31,3 +31,7 @@ export const placeName = (code: CountryCode, locale: Locale): string => {
   // A code Intl doesn't know keeps its English name rather than showing the bare code.
   return (code.length === 2 && names.of(code)) || countryNames[code];
 };
+
+// The CMS stores visited places as plain strings; only codes on the map can be highlighted.
+export const isCountryCode = (code: string): code is CountryCode =>
+  Object.hasOwn(countryNames, code);

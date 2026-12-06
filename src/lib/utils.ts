@@ -10,18 +10,18 @@ const twMerge = extendTailwindMerge({
         {
           text: [
             'display',
-            'statement',
             'section',
             'feature',
             'title',
             'lead',
             'body',
+            'ui',
             'label',
             'caption',
           ],
         },
       ],
-      shadow: [{ shadow: ['card'] }],
+      shadow: [{ shadow: ['card', 'overlay'] }],
     },
   },
 });
@@ -41,3 +41,10 @@ export const lightAngle = (seed: string) => {
 
 export const lightStyle = (seed: string) =>
   ({ '--light-angle': `${lightAngle(seed)}deg` }) as CSSProperties;
+
+// Runs `update` inside a view transition, or directly where there is none or motion is reduced.
+export const withViewTransition = (update: () => void | Promise<void>) => {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
+    return void update();
+  document.startViewTransition(update);
+};

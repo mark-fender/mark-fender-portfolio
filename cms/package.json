@@ -1,0 +1,60 @@
+{
+  "name": "cms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Strapi application",
+  "scripts": {
+    "build": "strapi build",
+    "console": "strapi console",
+    "deploy": "strapi deploy",
+    "dev": "strapi develop",
+    "develop": "strapi develop",
+    "start": "strapi start",
+    "strapi": "strapi",
+    "upgrade": "npx @strapi/upgrade latest",
+    "upgrade:dry": "npx @strapi/upgrade latest --dry",
+    "seed": "node scripts/seed.mjs"
+  },
+  "dependencies": {
+    "@strapi/database": "5.65.0",
+    "@strapi/plugin-users-permissions": "5.65.0",
+    "@strapi/strapi": "5.65.0",
+    "better-sqlite3": "13.2.0",
+    "pg": "^8.23.1",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^7.18.0",
+    "styled-components": "^6.0.0"
+  },
+  "devDependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20",
+    "@types/node": "^26",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "typescript": "^7"
+  },
+  "engines": {
+    "node": ">=22.0.0 <=26.x.x",
+    "npm": ">=6.0.0"
+  },
+  "strapi": {
+    "uuid": "12c2b06f-36bc-484c-a9cf-d71f44291c57",
+    "installId": "d65be49b3d824bc7140156408a4ed1a3bb4bc578da5e56638c837c4d02977fbf"
+  },
+  "overrides": {
+    "react-router-dom": "$react-router-dom",
+    "react-router": "^7.18.0",
+    "koa-body": {
+      "zod": "^4.6.7"
+    },
+    "@hono/node-server": "^2.1.3",
+    "glob": "^14.0.2",
+    "tar": "~7.5.24",
+    "ws": "^8.23.1",
+    "@strapi/content-manager": {
+      "dompurify": "^3.5.1"
+    },
+    "minimatch@^11": "^11.0.10"
+  }
+}

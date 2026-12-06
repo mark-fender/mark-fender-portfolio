@@ -1,7 +1,8 @@
-package main
+package route
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 
@@ -12,7 +13,7 @@ var listening = spotify.New()
 
 func GET(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Cache-Control", "public, s-maxage=30, stale-while-revalidate=30")
+	w.Header().Set("Cache-Control", fmt.Sprintf("public, s-maxage=%[1]d, stale-while-revalidate=%[1]d", spotify.CacheSeconds))
 	if err := json.NewEncoder(w).Encode(listening.Get(r.Context())); err != nil {
 		log.Printf("listening response: %v", err)
 	}

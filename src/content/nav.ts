@@ -20,12 +20,8 @@ export const navLinks = (locale: Locale) => [
   ...sections.map((s) => ({ name: s.label[locale], hash: `#${s.id}` as const })),
 ];
 
-export const spySections = [
-  { id: 'home', nav: 'home' },
-  ...sections.map(({ id }) => ({ id, nav: id })),
-];
+// The ids the header watches to light up the link of the section in view.
+export const spyIds = ['home', ...sections.map(({ id }) => id)];
 
-export const sectionHeader = (id: SectionId, locale: Locale) => {
-  const index = sections.findIndex((s) => s.id === id);
-  return { index: index + 1, label: sections[index]!.label[locale], total: sections.length };
-};
+export const sectionLabel = (id: SectionId, locale: Locale) =>
+  sections.find((s) => s.id === id)!.label[locale];

@@ -8,12 +8,13 @@ import {
   type Variants,
 } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Tabs } from 'radix-ui';
 import NowDot from '@/components/NowDot';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { duration, ease, inView as inViewOptions, spring } from '@/design-system/motion';
 import { cn, lightStyle } from '@/lib/utils';
 
 type TimelineRole = {
+  id: string;
   company: string;
   year: number;
   months: number;
@@ -66,7 +67,8 @@ const panel: Variants = {
 
 const ExperienceTimeline = ({ label, roles, panels }: Props) => {
   const current = roles.find((r) => r.current) ?? roles.at(-1)!;
-  const [value, setValue] = useState(current.company);
+  const [value, setValue] = useState(current.id);
+  const selected = roles.find((r) => r.id === value) ?? current;
   const [dir, setDir] = useState(0);
   const reduce = useReducedMotion();
 
@@ -106,8 +108,8 @@ const ExperienceTimeline = ({ label, roles, panels }: Props) => {
   }, [height, reduce]);
 
   const select = (next: string) => {
-    const from = roles.findIndex((r) => r.company === value);
-    const to = roles.findIndex((r) => r.company === next);
+    const from = roles.findIndex((r) => r.id === value);
+    const to = roles.findIndex((r) => r.id === next);
     setDir(Math.sign(to - from));
     switching.current = true;
     setOpened(true);
@@ -117,17 +119,17 @@ const ExperienceTimeline = ({ label, roles, panels }: Props) => {
   const flex = (r: TimelineRole) => `${r.months} 1 44px`;
 
   return (
-    <Tabs value={value} onValueChange={select}>
+    <Tabs.Root value={value} onValueChange={select}>
       <div ref={root}>
         {/* Radix focuses clicked tabs; track input so only keyboard selection shows a ring. */}
-        <TabsList
+        <Tabs.List
           aria-label={label}
           data-input='keyboard'
           onPointerDown={(e) => (e.currentTarget.dataset.input = 'pointer')}
           onKeyDown={(e) => (e.currentTarget.dataset.input = 'keyboard')}
           className='group/tabs flex items-stretch gap-1.5'>
           {roles.map((role, i) => (
-            <TabsTrigger key={role.company} value={role.company} asChild>
+            <Tabs.Trigger key={role.id} value={role.id} asChild>
               <motion.button
                 custom={reach(starts?.[i] ?? 0)}
                 variants={tile}
@@ -139,9 +141,7 @@ const ExperienceTimeline = ({ label, roles, panels }: Props) => {
                   aria-hidden
                   className='flex flex-col items-start gap-1.5 font-mono text-caption whitespace-nowrap text-muted-foreground min-[820px]:flex-row min-[820px]:items-center min-[820px]:gap-2'>
                   {role.year}
-                  {role.current && (
-                    <NowDot className='shrink-0 max-[820px]:mr-0.5 max-[820px]:self-end' />
-                  )}
+                  {role.current && <NowDot className='shrink-0' />}
                 </span>
                 <span
                   aria-hidden
@@ -153,9 +153,9 @@ const ExperienceTimeline = ({ label, roles, panels }: Props) => {
                   {role.year} {role.company}, {role.range}
                 </span>
               </motion.button>
-            </TabsTrigger>
+            </Tabs.Trigger>
           ))}
-        </TabsList>
+        </Tabs.List>
 
         <div aria-hidden className='relative mt-3.5 flex h-2 gap-1.5'>
           <motion.span
@@ -166,13 +166,13 @@ const ExperienceTimeline = ({ label, roles, panels }: Props) => {
           />
           {roles.map((role, i) => (
             <div
-              key={role.company}
+              key={role.id}
               ref={(el) => {
                 cells.current[i] = el;
               }}
               style={{ flex: flex(role) }}
               className='relative'>
-              {play && role.company === value && (
+              {play && role.id === value && (
                 <motion.span
                   layoutId='experience-role'
                   initial={opened ? false : { opacity: 0 }}
@@ -208,30 +208,30 @@ const ExperienceTimeline = ({ label, roles, panels }: Props) => {
       </div>
 
       <div
-        style={lightStyle(value)}
+        style={lightStyle(selected.company)}
         className='glass relative mt-6 rounded-2xl bg-card p-4 min-[920px]:p-7'>
         <motion.div style={{ height, padding: CLIP_PAD_PX }} className='overflow-hidden'>
           <div ref={inner}>
             {roles.map((role, i) => (
-              <TabsContent
-                key={role.company}
-                value={role.company}
+              <Tabs.Content
+                key={role.id}
+                value={role.id}
                 forceMount
                 className='rounded-lg focus-visible:outline-muted-foreground data-[state=inactive]:hidden'>
                 <motion.div
                   custom={{ dir, delay: opened ? 0 : PANEL_DELAY_S }}
                   variants={panel}
                   initial='hidden'
-                  animate={play && role.company === value ? 'show' : 'hidden'}
+                  animate={play && role.id === value ? 'show' : 'hidden'}
                   className='flex flex-wrap gap-x-14 gap-y-6'>
                   {panels[i]}
                 </motion.div>
-              </TabsContent>
+              </Tabs.Content>
             ))}
           </div>
         </motion.div>
       </div>
-    </Tabs>
+    </Tabs.Root>
   );
 };
 

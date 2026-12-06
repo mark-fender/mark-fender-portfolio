@@ -11,6 +11,7 @@ import type { CountryCode } from './data/countries';
 import type { Locale } from '@/lib/i18n';
 import { clamp } from '@/lib/utils';
 import { placeName } from './names';
+import { MAX_ZOOM, MIN_ZOOM } from './zoom';
 import {
   GLOBE_FILL,
   graticule,
@@ -30,7 +31,6 @@ type Props = {
   label: string;
   zoom: number;
   play: boolean;
-  zoomRange: readonly [number, number];
   onHover: (place: Place | null) => void;
   // A pinch changed the zoom; the buttons need to know.
   onZoom: (zoom: number) => void;
@@ -79,11 +79,7 @@ const createGlobe = (
   ctx: CanvasRenderingContext2D,
   visited: ReadonlySet<CountryCode>,
   locale: Locale,
-  {
-    zoomRange: [minZoom, maxZoom],
-    onHover,
-    onZoom,
-  }: Pick<Props, 'zoomRange' | 'onHover' | 'onZoom'>,
+  { onHover, onZoom }: Pick<Props, 'onHover' | 'onZoom'>,
 ) => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // `at` is what is drawn; it follows `to`. Drag moves both, everything else moves only `to`.
@@ -118,9 +114,11 @@ const createGlobe = (
   let pixelRatio = 1;
   let colors = { sphere: '', line: '', land: '', hover: '', visited: '' };
 
+  // The sphere's radius for a canvas `half` wide, in whatever units `half` is given in.
+  const radius = (half: number) => half * GLOBE_FILL * at.zoom;
   const view = (): View => {
     const half = canvas.width / 2;
-    return { m: rotation(at.lon, at.lat), cx: half, cy: half, r: half * GLOBE_FILL * at.zoom };
+    return { m: rotation(at.lon, at.lat), cx: half, cy: half, r: radius(half) };
   };
   const traceCountry = (path: Path2D, rings: Float32Array[], v: View) => {
     let seen = false;
@@ -220,18 +218,19 @@ const createGlobe = (
   function pick({ x, y }: { x: number; y: number }) {
     const scale = canvas.width / canvas.clientWidth;
     const v = view();
+    const [px, py] = [x * scale, y * scale];
+    // Off the sphere nothing can be hit: skip tracing every country.
+    if (Math.hypot(px - v.cx, py - v.cy) > v.r) return setHover(null);
     const hit = countries.find(({ rings }) => {
       const path = new Path2D();
-      return (
-        traceCountry(path, rings, v) && ctx.isPointInPath(path, x * scale, y * scale, 'evenodd')
-      );
+      return traceCountry(path, rings, v) && ctx.isPointInPath(path, px, py, 'evenodd');
     });
     setHover(hit?.code ?? null);
   }
 
   // Pinch zoom tracks the fingers directly; the buttons go through `zoomTo` and ease.
   const setZoom = (zoom: number) => {
-    const next = clamp(zoom, minZoom, maxZoom);
+    const next = clamp(zoom, MIN_ZOOM, MAX_ZOOM);
     if (next === to.zoom) return;
     to.zoom = at.zoom = next;
     onZoom(next);
@@ -252,8 +251,10 @@ const createGlobe = (
   const on = <K extends keyof HTMLElementEventMap>(
     type: K,
     listener: (e: HTMLElementEventMap[K]) => void,
-    // Not passive: the zoom gestures must be able to stop the browser zooming the whole page.
-  ) => canvas.addEventListener(type, listener, { signal: listeners.signal, passive: false });
+    // Not passive by default: the zoom gestures must be able to stop the browser zooming the
+    // whole page. A listener that never cancels passes `passive`, so it doesn't hold up scrolling.
+    passive = false,
+  ) => canvas.addEventListener(type, listener, { signal: listeners.signal, passive });
 
   on('pointerdown', (e) => {
     if (e.button !== 0) return;
@@ -288,7 +289,7 @@ const createGlobe = (
     if (!drag.moved && Math.hypot(dx, dy) < TAP_SLOP_PX) return;
     if (!drag.moved) setHover(null);
     // The point under the pointer stays under it: one radius of travel is one radian.
-    const degPerPx = 180 / Math.PI / ((canvas.clientWidth / 2) * GLOBE_FILL * at.zoom);
+    const degPerPx = 180 / Math.PI / radius(canvas.clientWidth / 2);
     const dLon = -dx * degPerPx;
     const dLat = clampLat(at.lat + dy * degPerPx) - at.lat;
     const dt = Math.max(e.timeStamp - drag.time, 1);
@@ -318,7 +319,32 @@ const createGlobe = (
     // A tap names a place on any device; after a drag only a mouse is still pointing at one.
     if (!moved || mouse) pick({ x: e.offsetX, y: e.offsetY });
   });
-  // The browser took the gesture over (a vertical swipe scrolls the page).
+  // A finger that lands on the sphere holds the globe, so a vertical drag turns it instead of
+  // scrolling the page; one that lands beside it (or on the buttons) still scrolls. touch-action
+  // is fixed for the whole canvas, so the choice is made per touch by cancelling its moves.
+  let holding = false;
+  const onSphere = ({ clientX, clientY }: Touch) => {
+    const box = canvas.getBoundingClientRect();
+    const half = box.width / 2;
+    return Math.hypot(clientX - box.left - half, clientY - box.top - half) <= radius(half);
+  };
+  on(
+    'touchstart',
+    (e) => {
+      holding ||= [...e.changedTouches].some(onSphere);
+    },
+    true,
+  );
+  on('touchmove', (e) => {
+    if (holding && e.cancelable) e.preventDefault();
+  });
+  const release = (e: TouchEvent) => {
+    // targetTouches, not touches: a finger resting elsewhere on the page never ends here.
+    if (e.targetTouches.length === 0) holding = false;
+  };
+  on('touchend', release);
+  on('touchcancel', release);
+  // The browser took the gesture over (a vertical swipe beside the sphere scrolls the page).
   on('pointercancel', (e) => {
     lift(e);
     drag = null;
@@ -408,7 +434,7 @@ const createGlobe = (
   };
 };
 
-const GlobeCanvas = ({ visited, locale, label, zoom, play, zoomRange, onHover, onZoom }: Props) => {
+const GlobeCanvas = ({ visited, locale, label, zoom, play, onHover, onZoom }: Props) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const globe = useRef<ReturnType<typeof createGlobe>>(null);
 
@@ -416,18 +442,17 @@ const GlobeCanvas = ({ visited, locale, label, zoom, play, zoomRange, onHover, o
     const ctx = canvas.current?.getContext('2d');
     if (!canvas.current || !ctx) return;
     const created = createGlobe(canvas.current, ctx, new Set(visited), locale, {
-      zoomRange,
       onHover,
       onZoom,
     });
     globe.current = created;
     return created.destroy;
-  }, [visited, locale, zoomRange, onHover, onZoom]);
+  }, [visited, locale, onHover, onZoom]);
 
   useEffect(() => globe.current?.zoomTo(zoom), [zoom]);
   useEffect(() => {
     if (play) globe.current?.start();
-  }, [play, visited, locale, zoomRange, onHover, onZoom]);
+  }, [play, visited, locale, onHover, onZoom]);
 
   return (
     <canvas

@@ -1,9 +1,21 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { clamp, cn, lightAngle, lightStyle } from '@/lib/utils';
 
 describe('cn', () => {
   it('keeps a custom font size next to a colour', () => {
     expect(cn('text-section', 'text-muted-foreground')).toBe('text-section text-muted-foreground');
+  });
+
+  it('knows every font size and shadow in tokens.css', () => {
+    const css = readFileSync('src/design-system/tokens.css', 'utf8');
+    const names = (prefix: string) => [
+      ...new Set([...css.matchAll(new RegExp(`--${prefix}-([a-z]+):`, 'g'))].map((m) => m[1])),
+    ];
+    for (const size of names('text'))
+      expect(cn(`text-${size}`, 'text-primary')).toBe(`text-${size} text-primary`);
+    for (const shadow of names('shadow'))
+      expect(cn(`shadow-${shadow}`, 'shadow-none')).toBe('shadow-none');
   });
 
   it('still lets a later font size win', () => {
