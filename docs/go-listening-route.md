@@ -311,9 +311,11 @@ routes in production:
 - Hosting platforms that use a Next.js adapter need explicit support for `runtime: 'go'`. Vercel
   deployment has not been verified for this branch.
 - Static export (`output: 'export'`) can't include Go routes.
-- `output: 'standalone'`: the Next.js 16.5 docs say it copies the Go executable into
-  `.next/standalone`, so `node .next/standalone/server.js` serves Go routes without Go installed.
-  This hasn't been tested here, so check before relying on it.
+- `output: 'standalone'` works. The build copies the Go executable into `.next/standalone` with
+  its run permission. Verified on macOS arm64: the standalone folder, moved to another location
+  and started with `node server.js` with no Go on `PATH`, answered `GET` (200, the JSON and cache
+  headers above), `HEAD` (200), `POST` (405) and `OPTIONS` (204, `Allow: GET, HEAD, OPTIONS`).
+  That check ran without Spotify credentials, so it didn't exercise a live Spotify call.
 
 Full reference: `node_modules/next/dist/docs/app/api-reference/file-conventions/route-go.md`, or
 the [Next.js Go route documentation](https://nextjs.org/docs/app/api-reference/file-conventions/route-go).

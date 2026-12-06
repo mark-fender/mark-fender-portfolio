@@ -20,9 +20,9 @@ route sends CDN cache headers for the same 30 seconds (`spotify.CacheSeconds`).
 
 This is an experiment, not a production deployment change. Go routes require Turbopack.
 Self-host with `npm run build` and `npm start` on the same OS and architecture, keeping the
-complete `.next` directory and executable permissions. According to the Next.js docs,
-`output: 'standalone'` copies the Go executable into `.next/standalone` (untested here); static
-export is unsupported. Adapter deployments need explicit support for `runtime: 'go'`; Vercel
+complete `.next` directory and executable permissions. `output: 'standalone'` also works: it
+copies the Go executable into `.next/standalone`, and `node server.js` serves the route without
+Go installed (verified on macOS arm64). Static export is unsupported. Adapter deployments need explicit support for `runtime: 'go'`; Vercel
 deployment has not been verified. See the
 [Next.js Go route documentation](https://nextjs.org/docs/app/api-reference/file-conventions/route-go).
 
