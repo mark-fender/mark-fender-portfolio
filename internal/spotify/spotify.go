@@ -77,8 +77,12 @@ func (c *Client) Get(ctx context.Context) *Listening {
 	defer c.mu.Unlock()
 
 	now := c.now()
-	if now.Before(c.resultUntil) || now.Before(c.blockedUntil) {
+	if now.Before(c.resultUntil) {
 		return c.result
+	}
+	// A cooldown only follows a failed fetch, so an expired result is never served during it.
+	if now.Before(c.blockedUntil) {
+		return nil
 	}
 
 	value, err := c.fetch(ctx)

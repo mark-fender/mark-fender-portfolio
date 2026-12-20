@@ -248,6 +248,30 @@ func TestCancelledFetchDoesNotCacheNull(t *testing.T) {
 	}
 }
 
+func TestCancelledRateLimitDoesNotServeExpiredTrack(t *testing.T) {
+	c, now, paths := setup(t, reply{200, tokenJSON, ""}, reply{200, currentJSON, ""}, reply{429, "", "120"})
+	if c.Get(context.Background()) == nil {
+		t.Fatal("expected the current track")
+	}
+	*now = now.Add(30 * time.Second)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	transport := c.httpClient.Transport
+	c.httpClient.Transport = transportFunc(func(r *http.Request) (*http.Response, error) {
+		cancel() // the visitor leaves while Spotify answers 429
+		return transport.RoundTrip(r)
+	})
+	if c.Get(ctx) != nil {
+		t.Fatal("expected null for cancelled fetch")
+	}
+
+	*now = now.Add(60 * time.Second)
+	if got := c.Get(context.Background()); got != nil || len(*paths) != 3 {
+		t.Fatalf("served an expired track during the cooldown: %+v, requests %v", got, *paths)
+	}
+}
+
 func TestPlaybackRateLimitCooldown(t *testing.T) {
 	for _, recent := range []bool{false, true} {
 		t.Run(map[bool]string{false: "current", true: "recent"}[recent], func(t *testing.T) {

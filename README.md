@@ -26,9 +26,6 @@ Go installed (verified on macOS arm64). Static export is unsupported. Adapter de
 deployment has not been verified. See the
 [Next.js Go route documentation](https://nextjs.org/docs/app/api-reference/file-conventions/route-go).
 
-How the route works, how Next.js compiles and runs the Go code, and a Go syntax primer:
-[docs/go-listening-route.md](docs/go-listening-route.md).
-
 ## What's on the page
 
 - **Projects** and **Experience**: the work I've done and the roles I've had, with a timeline.

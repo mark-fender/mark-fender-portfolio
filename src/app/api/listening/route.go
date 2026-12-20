@@ -1,5 +1,5 @@
 // Package route serves GET /api/listening: the current or last played Spotify track as JSON,
-// or null. See docs/go-listening-route.md for how Next.js builds and runs it.
+// or null.
 package route
 
 import (
