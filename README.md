@@ -22,8 +22,9 @@ This is an experiment, not a production deployment change. Go routes require Tur
 Self-host with `npm run build` and `npm start` on the same OS and architecture, keeping the
 complete `.next` directory and executable permissions. `output: 'standalone'` also works: it
 copies the Go executable into `.next/standalone`, and `node server.js` serves the route without
-Go installed (verified on macOS arm64). Static export is unsupported. Adapter deployments need explicit support for `runtime: 'go'`; Vercel
-deployment has not been verified. See the
+Go installed (verified on macOS arm64). Static export is unsupported. Adapter deployments need explicit support for `runtime: 'go'`. Vercel
+deploys the Go route as a container function, which needs Fluid compute: `vercel.json` sets
+`"fluid": true`, so it is on for this branch's deployments only, not for the project. See the
 [Next.js Go route documentation](https://nextjs.org/docs/app/api-reference/file-conventions/route-go).
 
 ## What's on the page
