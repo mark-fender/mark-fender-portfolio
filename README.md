@@ -2,6 +2,31 @@ My personal web developer portfolio built with Next.js.
 
 Live at [markfender.dev](https://www.markfender.dev/), in English and Slovak (`/sk`).
 
+## Go listening-route experiment
+
+This branch enables `experimental.goRoutes` in Next.js 16.5. `src/app/api/listening/route.go`
+serves the existing listening JSON contract using `internal/spotify`, with no external Go
+dependencies. The browser still polls the same `/api/listening` URL.
+
+Install Go 1.24 or newer and keep it on `PATH` for development and builds (or set `TURBOPACK_GO`
+to its executable). The Spotify variables below are unchanged. Missing credentials or Spotify
+failures return JSON `null`, so the page shows its written fallback.
+
+The Go client keeps the 30-second result cache, shared concurrent fetches, access-token reuse,
+401 invalidation and the 429 `Retry-After` cooldown. HTTP requests have a 10-second timeout. The
+route sends CDN cache headers for the same 30 seconds (`spotify.CacheSeconds`).
+
+`npm run test:go` runs the Go tests with the race detector; `npm run check` includes it.
+
+This is an experiment, not a production deployment change. Go routes require Turbopack.
+Self-host with `npm run build` and `npm start` on the same OS and architecture, keeping the
+complete `.next` directory and executable permissions. `output: 'standalone'` also works: it
+copies the Go executable into `.next/standalone`, and `node server.js` serves the route without
+Go installed (verified on macOS arm64). Static export is unsupported. Adapter deployments need explicit support for `runtime: 'go'`. Vercel
+deploys the Go route as a container function, which needs Fluid compute: `vercel.json` sets
+`"fluid": true`, so it is on for this branch's deployments only, not for the project. See the
+[Next.js Go route documentation](https://nextjs.org/docs/app/api-reference/file-conventions/route-go).
+
 ## What's on the page
 
 - **Projects** and **Experience**: the work I've done and the roles I've had, with a timeline.
@@ -76,9 +101,10 @@ Put local values in `.env.local`, which is gitignored. Never commit real values.
 | ----------------------- | --------------------------------------------------------------------------- |
 | `npm run dev`           | Starts the dev server.                                                      |
 | `npm run build`         | Builds for production. Needs the CMS, or `CMS_SOURCE=fixture`.              |
-| `npm run check`         | Lint, formatting, typecheck, unit tests with coverage and e2e tests.        |
+| `npm run check`         | Lint, formatting, typecheck, unit and Go tests, coverage and e2e tests.     |
 | `npm test`              | Unit tests (Vitest), against the CMS snapshot.                              |
 | `npm run test:coverage` | Unit tests with coverage thresholds.                                        |
+| `npm run test:go`       | Go tests for the listening route, with the race detector.                   |
 | `npm run test:e2e`      | Builds from the snapshot and runs the Playwright tests, desktop and mobile. |
 | `npm run screenshots`   | The screenshot tests, run separately.                                       |
 | `npm run typecheck`     | Type checks with TypeScript 7.                                              |
